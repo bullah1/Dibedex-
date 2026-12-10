@@ -86,11 +86,11 @@ export function ReviewsGallery({ testimonials }: { testimonials: Testimonial[] }
         </Reveal>
 
         {/* Photo / video reviews */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="-mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
           {PHOTO_REVIEWS.map((r, i) => (
-            <Reveal key={r.name} delay={i * 70}>
+            <Reveal key={r.name} delay={i * 70} className="w-[82%] shrink-0 snap-start sm:w-auto">
               <figure
-                className="overflow-hidden rounded-3xl bg-white"
+                className="h-full overflow-hidden rounded-3xl bg-white"
                 style={{ border: `1px solid ${HAIRLINE}` }}
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden" style={{ backgroundColor: "#F5F5F7" }}>
@@ -125,9 +125,9 @@ export function ReviewsGallery({ testimonials }: { testimonials: Testimonial[] }
         </div>
 
         {/* Text reviews */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-4 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
           {list.map((t, i) => (
-            <Reveal key={t.id} delay={i * 50}>
+            <Reveal key={t.id} delay={i * 50} className="w-[78%] shrink-0 snap-start sm:w-auto">
               <div className="h-full rounded-3xl p-5" style={{ border: `1px solid ${HAIRLINE}` }}>
                 <Stars />
                 <p className="mt-2.5 text-[14px] leading-relaxed">{t.text}</p>

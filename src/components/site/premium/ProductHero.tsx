@@ -21,7 +21,7 @@ export function ProductHero({ whatsappNumber }: { whatsappNumber: string }) {
         {/* Product image */}
         <div className="md:sticky md:top-24">
           <div
-            className="relative mx-auto aspect-square w-full max-w-[420px] overflow-hidden rounded-[28px]"
+            className="relative mx-auto aspect-square w-full max-w-[250px] overflow-hidden rounded-[24px] md:max-w-[420px] md:rounded-[28px]"
             style={{ backgroundColor: "#F5F5F7" }}
           >
             <img
@@ -33,7 +33,7 @@ export function ProductHero({ whatsappNumber }: { whatsappNumber: string }) {
               fetchPriority="high"
               decoding="async"
               loading="eager"
-              className="h-full w-full object-contain p-5"
+              className="h-full w-full object-contain p-4 md:p-5"
             />
             <span
               className="absolute left-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide"
@@ -53,14 +53,14 @@ export function ProductHero({ whatsappNumber }: { whatsappNumber: string }) {
         </div>
 
         {/* Details */}
-        <div className="mt-7 md:mt-0">
+        <div className="mt-5 md:mt-0">
           <p
             className="text-[11px] font-semibold uppercase tracking-[0.18em]"
             style={{ color: SUBTLE }}
           >
             Ayurvedic Diabetes Support
           </p>
-          <h1 className="mt-2 text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[42px]">
+          <h1 className="mt-1.5 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[42px]">
             Dibedex 500 mg
           </h1>
 
@@ -70,14 +70,14 @@ export function ProductHero({ whatsappNumber }: { whatsappNumber: string }) {
             </span>
           </div>
 
-          <p className="mt-4 text-[15px] leading-relaxed" style={{ color: SUBTLE }}>
+          <p className="mt-4 hidden text-[15px] leading-relaxed md:block" style={{ color: SUBTLE }}>
             প্রাকৃতিক জামুন বীজের নির্যাসে তৈরি আয়ুর্বেদিক ক্যাপসুল — স্বাস্থ্যকর ব্লাড সুগার
             ম্যানেজমেন্ট ও দৈনন্দিন এনার্জির সহায়ক।
           </p>
 
           {/* Price */}
-          <div className="mt-6 flex items-end gap-3">
-            <span className="text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
+          <div className="mt-4 flex items-end gap-3 md:mt-6">
+            <span className="text-[30px] font-semibold leading-none md:text-[34px] tracking-[-0.02em] tabular-nums">
               ৳{pkg.price}
             </span>
             <span className="pb-1 text-[15px] line-through" style={{ color: "#9A9AA0" }}>
@@ -92,11 +92,61 @@ export function ProductHero({ whatsappNumber }: { whatsappNumber: string }) {
           </div>
 
           {/* Package selector */}
-          <div className="mt-6">
+          <div className="mt-5 md:mt-6">
             <p className="text-[13px] font-semibold" style={{ color: INK }}>
               প্যাকেজ নির্বাচন করুন
             </p>
-            <div className="mt-3 space-y-2.5">
+
+            {/* Mobile: three compact tiles in one row */}
+            <div className="mt-2.5 grid grid-cols-3 gap-2 md:hidden">
+              {PACKAGES.map((p) => {
+                const active = p.id === id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => selectPackage(p.id)}
+                    aria-pressed={active}
+                    className="relative flex flex-col items-center rounded-2xl px-1.5 pb-2.5 pt-3.5 text-center transition-all active:scale-[0.98]"
+                    style={{
+                      border: `1.5px solid ${active ? ACCENT : HAIRLINE}`,
+                      backgroundColor: active ? ACCENT_SOFT : "#fff",
+                    }}
+                  >
+                    {p.badge && (
+                      <span
+                        className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-[1px] text-[9.5px] font-semibold text-white"
+                        style={{ backgroundColor: ACCENT }}
+                      >
+                        {p.badge}
+                      </span>
+                    )}
+                    <span className="text-[12.5px] font-semibold">{p.name}</span>
+                    <span className="mt-0.5 text-[17px] font-bold tabular-nums" style={{ color: active ? ACCENT : INK }}>
+                      ৳{p.price}
+                    </span>
+                    <span className="text-[11px] line-through tabular-nums" style={{ color: "#9A9AA0" }}>
+                      ৳{p.mrp}
+                    </span>
+                    {active && (
+                      <span
+                        className="absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full"
+                        style={{ backgroundColor: ACCENT }}
+                      >
+                        <Check className="h-2.5 w-2.5 text-white" strokeWidth={3.5} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {pkg.contents && (
+              <p className="mt-2 text-[12px] md:hidden" style={{ color: SUBTLE }}>
+                {pkg.name}: {pkg.contents}
+              </p>
+            )}
+
+            <div className="mt-3 hidden space-y-2.5 md:block">
               {PACKAGES.map((p) => {
                 const active = p.id === id;
                 return (
@@ -152,7 +202,7 @@ export function ProductHero({ whatsappNumber }: { whatsappNumber: string }) {
           </div>
 
           {/* CTAs */}
-          <div className="mt-6 space-y-2.5">
+          <div className="mt-5 space-y-2.5 md:mt-6">
             <a
               href="#order"
               onClick={() => track("cta_click", { location: "hero", package_id: pkg.id })}

@@ -20,6 +20,7 @@ import {
   MapPin,
   StickyNote,
   CheckCircle2,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,6 +67,28 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
+const SAVED_KEY = "dibedex:customer";
+type SavedCustomer = { full_name?: string; phone?: string; address?: string };
+
+function loadSavedCustomer(): SavedCustomer | null {
+  try {
+    const raw = localStorage.getItem(SAVED_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as SavedCustomer;
+    return v && typeof v === "object" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCustomer(v: SavedCustomer) {
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(v));
+  } catch {
+    /* storage unavailable — ignore */
+  }
+}
+
 export function CheckoutSection({
   settings,
   embedded = false,
@@ -77,6 +100,7 @@ export function CheckoutSection({
   const [done, setDone] = useState(false);
   const honeypotRef = useRef<HTMLInputElement | null>(null);
   const [showNote, setShowNote] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
   const [orderSummary, setOrderSummary] = useState<{
     lines: { key: string; name: string; detail: string; qty: number; total: number }[];
     mrp: number;
@@ -99,12 +123,23 @@ export function CheckoutSection({
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     defaultValues: {
       quantity: 1,
       payment_method: "cod",
       package_id: DEFAULT_PACKAGE_ID,
     },
   });
+
+  // Pre-fill name/phone/address the customer used last time on this device.
+  useEffect(() => {
+    const saved = loadSavedCustomer();
+    if (!saved) return;
+    if (saved.full_name) setValue("full_name", saved.full_name);
+    if (saved.phone) setValue("phone", saved.phone);
+    if (saved.address) setValue("address", saved.address);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const qty = watch("quantity") || 1;
   const packageId = (watch("package_id") || DEFAULT_PACKAGE_ID) as PackageId;
@@ -243,6 +278,7 @@ export function CheckoutSection({
         },
       });
       doneRef.current = true;
+      saveCustomer({ full_name: values.full_name, phone: values.phone, address: values.address });
       sendAbandoned({
         full_name: values.full_name,
         phone: values.phone,
@@ -494,7 +530,7 @@ export function CheckoutSection({
           id="checkout-form"
           onSubmit={handleSubmit(onSubmit, onInvalid)}
           onFocus={markBegan}
-          className={`grid gap-6 lg:grid-cols-[1fr_360px] ${embedded ? "mt-2 pb-6" : "mt-8 pb-24 md:pb-0"}`}
+          className={`grid gap-6 lg:grid-cols-[1fr_360px] ${embedded ? "mt-2 pb-0 lg:pb-6" : "mt-8 pb-24 md:pb-0"}`}
         >
           {/* Left */}
           <div
@@ -521,7 +557,7 @@ export function CheckoutSection({
                       key={pkg.id}
                       type="button"
                       onClick={() => handlePackageClick(pkg.id)}
-                      className="group relative flex flex-col items-center rounded-xl p-2.5 text-center transition-all"
+                      className="group relative flex flex-col items-center rounded-xl px-1.5 pb-2 pt-3 text-center transition-all sm:p-2.5"
                       style={{
                         borderWidth: 2,
                         borderColor: isActive ? "#0B6B4F" : "#E8E8ED",
@@ -545,7 +581,7 @@ export function CheckoutSection({
                       </div>
                       {pkg.short && (
                         <div
-                          className="text-[9px] font-medium"
+                          className="hidden text-[9px] font-medium sm:block"
                           style={{ color: isActive ? "rgba(255,255,255,0.8)" : "#64748b" }}
                         >
                           {pkg.short}
@@ -564,7 +600,7 @@ export function CheckoutSection({
                         ৳{pkg.mrp}
                       </div>
                       <div
-                        className="mt-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold"
+                        className="mt-1 hidden rounded-full px-1.5 py-0.5 text-[9px] font-bold sm:block"
                         style={{
                           backgroundColor: isActive ? "rgba(255,255,255,0.15)" : "#FDF6E3",
                           color: isActive ? "#FDE68A" : "#0B6B4F",
@@ -585,7 +621,7 @@ export function CheckoutSection({
                 })}
               </div>
 
-              <div className="mt-3 flex items-center justify-end gap-2">
+              <div className="mt-2.5 flex items-center justify-end gap-2">
                 <span className="text-xs font-medium text-slate-600">পরিমাণ:</span>
 
                 <div className="ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
@@ -679,7 +715,7 @@ export function CheckoutSection({
             )}
 
             {/* 3 essential fields — stacked, no step labels */}
-            <div className="space-y-4 p-5 md:p-6">
+            <div className="space-y-3.5 p-4 md:space-y-4 md:p-6">
               <Field
                 label="পূর্ণ নাম"
                 error={errors.full_name?.message}
@@ -687,6 +723,7 @@ export function CheckoutSection({
               >
                 <Input
                   placeholder="আপনার নাম"
+                  autoComplete="name"
                   className="h-12 pl-9 text-base"
                   {...register("full_name")}
                 />
@@ -700,8 +737,9 @@ export function CheckoutSection({
               >
                 <Input
                   type="tel"
-                  inputMode="tel"
+                  inputMode="numeric"
                   autoComplete="tel"
+                  maxLength={14}
                   placeholder="01XXXXXXXXX"
                   className="h-12 pl-9 text-base"
                   {...register("phone", {
@@ -720,6 +758,7 @@ export function CheckoutSection({
               >
                 <Textarea
                   rows={2}
+                  autoComplete="street-address"
                   placeholder="বাসা/হোল্ডিং, রোড, এলাকা, থানা, জেলা"
                   className="pl-9 pt-2.5 text-base"
                   {...register("address")}
@@ -727,18 +766,15 @@ export function CheckoutSection({
               </Field>
 
               {/* Payment — Cash on Delivery only */}
-              <div>
-                <Label className="text-xs font-medium text-slate-700">পেমেন্ট মেথড</Label>
-                <div
-                  className="mt-1.5 flex items-center gap-2 rounded-xl p-3"
-                  style={{ borderWidth: 2, borderColor: "#0B6B4F", backgroundColor: "#FDF6E3" }}
-                >
-                  <CheckCircle2 className="h-5 w-5" strokeWidth={2.5} style={{ color: "#0B6B4F" }} />
-                  <div className="text-sm font-semibold" style={{ color: "#0B6B4F" }}>
-                    ক্যাশ অন ডেলিভারি
-                  </div>
-                  <span className="ml-auto text-[11px] text-slate-500">পণ্য হাতে পেয়ে টাকা দিন</span>
-                </div>
+              <div
+                className="flex items-center gap-2 rounded-xl px-3 py-2.5"
+                style={{ borderWidth: 1.5, borderColor: "#0B6B4F", backgroundColor: "#FDF6E3" }}
+              >
+                <CheckCircle2 className="h-4.5 w-4.5 shrink-0" strokeWidth={2.5} style={{ color: "#0B6B4F" }} />
+                <span className="text-sm font-semibold" style={{ color: "#0B6B4F" }}>
+                  ক্যাশ অন ডেলিভারি
+                </span>
+                <span className="ml-auto text-[11px] text-slate-500">পণ্য হাতে পেয়ে টাকা দিন</span>
               </div>
 
               {/* Honeypot: hidden from people, bots fill it */}
@@ -783,18 +819,40 @@ export function CheckoutSection({
 
 
 
-          {/* Right: Order summary */}
+          {/* Right: Order summary — full on desktop, one tap-to-expand line on mobile */}
           <aside
             className="h-fit overflow-hidden rounded-2xl bg-white shadow-sm lg:sticky lg:top-24"
             style={{ borderWidth: 1, borderColor: "#E8E8ED" }}
           >
-            <div className="px-5 py-3" style={{ backgroundColor: "#FFFFFF", borderBottom: "1px solid #E8E8ED" }}>
+            <button
+              type="button"
+              onClick={() => setShowSummary((v) => !v)}
+              aria-expanded={showSummary}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left lg:hidden"
+            >
+              <span className="min-w-0 text-sm">
+                <span className="font-semibold" style={{ color: "#0B6B4F" }}>অর্ডার সামারি</span>
+                <span className="block truncate text-[12px] text-slate-500">
+                  ৳{subtotal} + ডেলিভারি ৳{settings.delivery_charge}
+                  {savings > 0 ? ` · সাশ্রয় ৳${savings}` : ""}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 text-base font-bold tabular-nums" style={{ color: "#0B6B4F" }}>
+                ৳{total}
+                <ChevronDown className={`h-4 w-4 transition-transform ${showSummary ? "rotate-180" : ""}`} />
+              </span>
+            </button>
+
+            <div
+              className="hidden px-5 py-3 lg:block"
+              style={{ backgroundColor: "#FFFFFF", borderBottom: "1px solid #E8E8ED" }}
+            >
               <h3 className="text-sm font-semibold" style={{ color: "#0B6B4F" }}>
                 অর্ডার সামারি
               </h3>
             </div>
 
-            <div className="space-y-2.5 p-5 text-sm">
+            <div className={`space-y-2.5 border-t p-5 text-sm lg:block lg:border-t-0 ${showSummary ? "block" : "hidden"}`} style={{ borderColor: "#E8E8ED" }}>
               {q.lines.map((l) => (
                 <Row key={l.key} label={`${l.name} · ${l.detail} ×${l.qty}`} value={`৳ ${l.total}`} />
               ))}
@@ -829,7 +887,7 @@ export function CheckoutSection({
               <Button
                 type="submit"
                 size="lg"
-                className="mt-3 w-full text-white shadow-lg transition-transform active:scale-[0.99]"
+                className="mt-3 hidden w-full text-white shadow-lg transition-transform active:scale-[0.99] lg:flex"
                 style={{ backgroundColor: "#0B6B4F", boxShadow: "0 10px 24px rgba(6,78,59,0.35)" }}
                 disabled={submitting}
               >
@@ -856,6 +914,33 @@ export function CheckoutSection({
               </div>
             </div>
           </aside>
+
+          {/* Mobile: confirm button always visible at the bottom of the popup */}
+          <div
+            className="sticky bottom-0 z-10 -mx-4 border-t bg-white/95 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 backdrop-blur lg:hidden"
+            style={{ borderColor: "#E8E8ED" }}
+          >
+            <Button
+              type="submit"
+              size="lg"
+              className="h-[52px] w-full rounded-2xl text-[16px] font-semibold text-white shadow-lg transition-transform active:scale-[0.99]"
+              style={{ backgroundColor: "#0B6B4F", boxShadow: "0 10px 24px rgba(6,78,59,0.30)" }}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> অর্ডার সাবমিট হচ্ছে…
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="mr-2 h-5 w-5" /> অর্ডার কনফার্ম করুন · ৳{total}
+                </>
+              )}
+            </Button>
+            <p className="mt-1.5 text-center text-[11px] text-slate-500">
+              ক্যাশ অন ডেলিভারি · প্রতিনিধি কল দিয়ে কনফার্ম করবেন
+            </p>
+          </div>
         </form>
       </div>
     </section>

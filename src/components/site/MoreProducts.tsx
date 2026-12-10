@@ -33,8 +33,8 @@ export function MoreProducts() {
           ক্যাশ অন ডেলিভারিতে।
         </p>
 
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {FEATURED.map((item) => (
+        <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {FEATURED.slice(0, 8).map((item) => (
             <ProductCard key={item.slug} item={item} />
           ))}
         </ul>
