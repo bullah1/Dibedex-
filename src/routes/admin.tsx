@@ -124,6 +124,7 @@ function AdminPage() {
 
 function LoginGate({ onLogin }: { onLogin: (t: string) => void }) {
   const login = useServerFn(adminLogin);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -135,12 +136,12 @@ function LoginGate({ onLogin }: { onLogin: (t: string) => void }) {
           e.preventDefault();
           setLoading(true);
           try {
-            const res = await login({ data: { password } });
+            const res = await login({ data: { email, password } });
             onLogin(res.token);
             toast.success("লগইন সফল");
           } catch (err) {
             const msg = err instanceof Error ? err.message : "";
-            toast.error(msg.includes("১৫ মিনিট") ? msg : "ভুল পাসওয়ার্ড");
+            toast.error(msg.includes("১৫ মিনিট") ? msg : "ইমেইল বা পাসওয়ার্ড ভুল");
           } finally {
             setLoading(false);
           }
@@ -149,22 +150,35 @@ function LoginGate({ onLogin }: { onLogin: (t: string) => void }) {
       >
         <h1 className="text-xl font-bold">Dibedex Admin</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Admin password দিয়ে লগইন করুন।
+          Admin ইমেইল আর পাসওয়ার্ড দিয়ে লগইন করুন।
         </p>
-        <Label className="mt-5 block text-sm font-medium">Password</Label>
+        <Label htmlFor="admin-email" className="mt-5 block text-sm font-medium">Email</Label>
         <Input
+          id="admin-email"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="mt-1.5"
+          required
+          autoFocus
+        />
+        <Label htmlFor="admin-password" className="mt-4 block text-sm font-medium">Password</Label>
+        <Input
+          id="admin-password"
           type="password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="mt-1.5"
-          autoFocus
+          required
         />
         <Button type="submit" className="btn-cta mt-5 w-full" disabled={loading}>
           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           Login
         </Button>
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          পাসওয়ার্ড ডাটাবেস থেকে যাচাই হচ্ছে। লগইন করার পর "Change Password" থেকে পরিবর্তন করুন।
+          লগইন করার পর "Email / Password" থেকে ইমেইল বা পাসওয়ার্ড বদলাতে পারবেন।
         </p>
 
       </form>
@@ -829,6 +843,7 @@ function ChangePasswordDialog({ token, onChanged }: { token: string; onChanged: 
   const change = useServerFn(adminChangePassword);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
+  const [newEmail, setNewEmail] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
@@ -838,7 +853,16 @@ function ChangePasswordDialog({ token, onChanged }: { token: string; onChanged: 
       toast.error("Current password দিন");
       return;
     }
-    if (next.length < 8) {
+    const emailTrim = newEmail.trim();
+    if (!emailTrim && !next) {
+      toast.error("নতুন ইমেইল বা নতুন পাসওয়ার্ড দিন");
+      return;
+    }
+    if (emailTrim && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) {
+      toast.error("সঠিক ইমেইল দিন");
+      return;
+    }
+    if (next && next.length < 8) {
       toast.error("Password অন্তত ৮ অক্ষর দিন");
       return;
     }
@@ -848,13 +872,20 @@ function ChangePasswordDialog({ token, onChanged }: { token: string; onChanged: 
     }
     setLoading(true);
     try {
-      const res = await change({ data: { token, currentPassword: current, newPassword: next } });
+      const res = await change({
+        data: {
+          token,
+          currentPassword: current,
+          newEmail: emailTrim || undefined,
+          newPassword: next || undefined,
+        },
+      });
       onChanged(res.token);
-      toast.success("Password পরিবর্তন হয়েছে");
+      toast.success("পরিবর্তন সংরক্ষিত হয়েছে");
       setOpen(false);
-      setCurrent(""); setNext(""); setConfirm("");
+      setCurrent(""); setNewEmail(""); setNext(""); setConfirm("");
     } catch (e) {
-      toast.error(e instanceof Error && e.message.includes("ভুল") ? "Current password ভুল" : "Password পরিবর্তন করা যায়নি");
+      toast.error(e instanceof Error && e.message.includes("ভুল") ? "Current password ভুল" : "পরিবর্তন করা যায়নি");
     } finally {
       setLoading(false);
     }
@@ -863,28 +894,32 @@ function ChangePasswordDialog({ token, onChanged }: { token: string; onChanged: 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">Change Password</Button>
+        <Button variant="outline" size="sm">Email / Password</Button>
       </DialogTrigger>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Change Admin Password</DialogTitle>
+          <DialogTitle>Admin ইমেইল / পাসওয়ার্ড</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div>
             <Label className="text-sm">Current password</Label>
-            <Input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} className="mt-1.5" />
+            <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className="mt-1.5" />
           </div>
           <div>
-            <Label className="text-sm">New password</Label>
-            <Input type="password" value={next} onChange={(e) => setNext(e.target.value)} className="mt-1.5" />
+            <Label className="text-sm">নতুন ইমেইল (না বদলালে খালি রাখুন)</Label>
+            <Input type="email" autoComplete="username" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="mt-1.5" />
+          </div>
+          <div>
+            <Label className="text-sm">New password (না বদলালে খালি রাখুন)</Label>
+            <Input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className="mt-1.5" />
           </div>
           <div>
             <Label className="text-sm">Confirm new password</Label>
-            <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="mt-1.5" />
+            <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="mt-1.5" />
           </div>
           <Button className="btn-cta w-full" onClick={submit} disabled={loading}>
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Update Password
+            Save
           </Button>
         </div>
       </DialogContent>

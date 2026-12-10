@@ -65,18 +65,21 @@ export type Database = {
       admin_config: {
         Row: {
           admin_password: string
+          admin_username: string
           id: number
           password_hash: string | null
           updated_at: string
         }
         Insert: {
           admin_password?: string
+          admin_username?: string
           id?: number
           password_hash?: string | null
           updated_at?: string
         }
         Update: {
           admin_password?: string
+          admin_username?: string
           id?: number
           password_hash?: string | null
           updated_at?: string

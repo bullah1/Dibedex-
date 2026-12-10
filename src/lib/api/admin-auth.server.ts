@@ -72,30 +72,36 @@ export function isBlockedPassword(pw: string) {
   return BLOCKED_PASSWORDS.has(pw.trim().toLowerCase());
 }
 
-/** Checks the password; upgrades a legacy plain-text password to a hash on success. */
+/** Checks the admin password against password_hash. */
 export async function checkPassword(password: string): Promise<boolean> {
   const db = await admin();
   const { data, error } = await db
     .from("admin_config")
-    .select("admin_password, password_hash")
+    .select("password_hash")
     .eq("id", 1)
     .maybeSingle();
   if (error || !data) throw new Error("Admin config unavailable");
+  if (!data.password_hash) return false;
+  return verifyHash(password, data.password_hash);
+}
 
-  if (data.password_hash) return verifyHash(password, data.password_hash);
-
-  const legacy = data.admin_password ?? "";
-  if (!legacy || isBlockedPassword(legacy)) return false;
-  if (!safeEqual(password, legacy)) return false;
-
-  await db
+/** Checks the admin email (case-insensitive) and password together. */
+export async function checkCredentials(email: string, password: string): Promise<boolean> {
+  const db = await admin();
+  const { data, error } = await db
     .from("admin_config")
-    // Keep admin_password untouched: the old site (dibedex.com) still reads it, and
-    // when it is empty the old code falls back to the published default password.
-    // Clear it only after dibedex.com runs this new code (see migrations README).
-    .update({ password_hash: await hashPassword(password) })
-    .eq("id", 1);
-  return true;
+    .select("admin_username, password_hash")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error || !data) throw new Error("Admin config unavailable");
+  if (!data.password_hash) return false;
+  // Always run the hash check so a wrong email and a wrong password take the same time.
+  const passwordOk = await verifyHash(password, data.password_hash);
+  const emailOk = safeEqual(
+    email.trim().toLowerCase(),
+    (data.admin_username ?? "").trim().toLowerCase(),
+  );
+  return passwordOk && emailOk;
 }
 
 export async function assertLoginAllowed(ip: string) {

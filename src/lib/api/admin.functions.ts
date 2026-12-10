@@ -8,15 +8,20 @@ async function assertAdmin(token: string) {
 }
 
 export const adminLogin = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ password: z.string().min(1).max(200) }))
+  .inputValidator(
+    z.object({
+      email: z.string().trim().min(3).max(200),
+      password: z.string().min(1).max(200),
+    }),
+  )
   .handler(async ({ data }) => {
     const auth = await import("./admin-auth.server");
     const ip = auth.clientIp();
     await auth.assertLoginAllowed(ip);
-    const ok = await auth.checkPassword(data.password);
+    const ok = await auth.checkCredentials(data.email, data.password);
     if (!ok) {
       await auth.recordFailedLogin(ip);
-      throw new Error("Invalid password");
+      throw new Error("Invalid email or password");
     }
     return { token: await auth.createSession() };
   });
@@ -280,11 +285,14 @@ export const adminDeleteTestimonial = createServerFn({ method: "POST" })
 
 export const adminChangePassword = createServerFn({ method: "POST" })
   .inputValidator(
-    z.object({
-      token: z.string(),
-      currentPassword: z.string().min(1).max(200),
-      newPassword: z.string().min(8).max(200),
-    }),
+    z
+      .object({
+        token: z.string(),
+        currentPassword: z.string().min(1).max(200),
+        newEmail: z.string().trim().email().max(200).optional(),
+        newPassword: z.string().min(8).max(200).optional(),
+      })
+      .refine((d) => d.newEmail || d.newPassword, { message: "Nothing to change" }),
   )
   .handler(async ({ data }) => {
     await assertAdmin(data.token);
@@ -292,21 +300,17 @@ export const adminChangePassword = createServerFn({ method: "POST" })
     if (!(await auth.checkPassword(data.currentPassword))) {
       throw new Error("Current password ভুল");
     }
-    if (auth.isBlockedPassword(data.newPassword)) {
+    if (data.newPassword && auth.isBlockedPassword(data.newPassword)) {
       throw new Error("এই পাসওয়ার্ড ব্যবহার করা যাবে না");
     }
+    const update: { admin_username?: string; password_hash?: string; updated_at: string } = {
+      updated_at: new Date().toISOString(),
+    };
+    if (data.newEmail) update.admin_username = data.newEmail.toLowerCase();
+    // Only the hash is stored; the legacy plain-text admin_password column is never written.
+    if (data.newPassword) update.password_hash = await auth.hashPassword(data.newPassword);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("admin_config")
-      .update({
-        password_hash: await auth.hashPassword(data.newPassword),
-        // Mirror into the legacy column while the old site (dibedex.com) is still
-        // live, so both admin panels accept the same password and the old code
-        // never falls back to its built-in default. Remove after the switch.
-        admin_password: data.newPassword,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", 1);
+    const { error } = await supabaseAdmin.from("admin_config").update(update).eq("id", 1);
     if (error) throw new Error(error.message);
     // Log out every other device, then start a fresh session here.
     await auth.revokeAllSessions();
