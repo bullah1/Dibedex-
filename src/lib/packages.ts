@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { track } from "./analytics";
-import boxImg from "@/assets/packs/dibedex-60-box.webp";
+import box30Img from "@/assets/packs/dibedex-30-box.webp";
+import { DIBEDEX_IMG } from "./dibedex-image";
+
+// 60 / 90 packs: bottle + box photo; 30 pack: strip box photo.
+const boxImg = DIBEDEX_IMG;
 
 export type PackageId = "p30" | "p60" | "p90";
 
@@ -24,7 +28,7 @@ export type Package = {
 };
 
 export const PACKAGES: Package[] = [
-  { id: "p30", name: "৩০ Capsules", capsules: 30, price: 350, mrp: 450 },
+  { id: "p30", name: "৩০ Capsules", capsules: 30, price: 350, mrp: 450, image: box30Img },
   {
     id: "p60",
     name: "৬০ Capsules",

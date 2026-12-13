@@ -1,3 +1,5 @@
+import box30 from "@/assets/packs/dibedex-30-box.webp";
+
 /**
  * Main Dibedex product photo.
  *
@@ -22,3 +24,6 @@ export const DIBEDEX_IMG: string = Object.values(LOCAL)[0] ?? AROGGA_DIBEDEX;
 export const DIBEDEX_IMG_ABS = DIBEDEX_IMG.startsWith("/")
   ? `https://dibedex.com${DIBEDEX_IMG}`
   : DIBEDEX_IMG;
+
+/** 30-capsule strip box photo (absolute URL, for schema / feeds). */
+export const DIBEDEX_30_IMG_ABS = box30.startsWith("/") ? `https://dibedex.com${box30}` : box30;

@@ -10,7 +10,7 @@ import { ProductDetails } from "@/components/site/premium/ProductDetails";
 import { ReviewsGallery } from "@/components/site/premium/ReviewsGallery";
 import { PremiumFaq } from "@/components/site/premium/PremiumFaq";
 import { MoreProducts } from "@/components/site/MoreProducts";
-import { DIBEDEX_IMG, DIBEDEX_IMG_ABS } from "@/lib/dibedex-image";
+import { DIBEDEX_IMG, DIBEDEX_IMG_ABS, DIBEDEX_30_IMG_ABS } from "@/lib/dibedex-image";
 import { CheckoutModal } from "@/components/site/CheckoutModal";
 import { MobileStickyBar, FloatingWhatsApp } from "@/components/site/StickyBars";
 import {
@@ -137,7 +137,7 @@ export const Route = createFileRoute("/")({
           ],
 
           url: "https://dibedex.com/",
-          image: [PRODUCT_IMG],
+          image: [PRODUCT_IMG, DIBEDEX_30_IMG_ABS],
           brand: { "@type": "Brand", name: "Dibedex" },
           manufacturer: { "@type": "Organization", name: "Index Laboratories Ltd." },
           category: "Health & Beauty > Health Care > Ayurvedic Medicine",
