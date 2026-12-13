@@ -57,9 +57,10 @@ import {
 import { track } from "@/lib/analytics";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import { Trash2, Plus, MessageSquare, BarChart3, ShoppingCart, LineChart, TrendingDown } from "lucide-react";
+import { Trash2, Plus, MessageSquare, BarChart3, ShoppingCart, LineChart, TrendingDown, Globe } from "lucide-react";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 import { FunnelReport } from "@/components/admin/FunnelReport";
+import { TrafficReport } from "@/components/admin/TrafficReport";
 import { AbandonedCheckouts } from "@/components/admin/AbandonedCheckouts";
 
 export const Route = createFileRoute("/admin")({
@@ -319,8 +320,9 @@ function Dashboard({
 
       <main className="mx-auto max-w-7xl px-4 py-6">
         <Tabs defaultValue="analytics">
-          <TabsList className="mb-5">
+          <TabsList className="mb-5 h-auto flex-wrap justify-start">
             <TabsTrigger value="analytics"><LineChart className="mr-1.5 h-4 w-4" />Analytics</TabsTrigger>
+            <TabsTrigger value="traffic"><Globe className="mr-1.5 h-4 w-4" />Traffic</TabsTrigger>
             <TabsTrigger value="funnel"><TrendingDown className="mr-1.5 h-4 w-4" />Funnel</TabsTrigger>
             <TabsTrigger value="orders"><ShoppingCart className="mr-1.5 h-4 w-4" />Orders</TabsTrigger>
             <TabsTrigger value="abandoned"><ShoppingCart className="mr-1.5 h-4 w-4" />Abandoned</TabsTrigger>
@@ -336,6 +338,10 @@ function Dashboard({
             ) : (
               <AnalyticsDashboard orders={orders} />
             )}
+          </TabsContent>
+
+          <TabsContent value="traffic">
+            <TrafficReport token={token} />
           </TabsContent>
 
           <TabsContent value="funnel">

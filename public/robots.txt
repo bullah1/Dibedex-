@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /ADMIN
+Disallow: /api/
 
 # Google AdSense crawlers — required for ad serving
 User-agent: Mediapartners-Google

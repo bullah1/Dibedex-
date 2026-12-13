@@ -425,3 +425,120 @@ export const adminUpdateAbandoned = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/**
+ * Traffic report: where visitors come from (Google organic, Facebook, direct …),
+ * which pages they land on, and how many of those sessions ordered.
+ * Built from page_view / view_checkout / checkout_submit events; the source is
+ * the first-touch attribution the browser attaches to every event.
+ */
+export const adminTrafficReport = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      token: z.string(),
+      days: z.number().int().min(1).max(90).default(14),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const since = new Date(Date.now() - data.days * 24 * 60 * 60 * 1000).toISOString();
+
+    type Ev = {
+      event: string;
+      session_id: string | null;
+      path: string | null;
+      props: Record<string, unknown> | null;
+      created_at: string;
+    };
+    const rows: Ev[] = [];
+    const PAGE = 1000;
+    for (let from = 0; from < 50_000; from += PAGE) {
+      const { data: chunk, error } = await supabaseAdmin
+        .from("analytics_events")
+        .select("event, session_id, path, props, created_at")
+        .in("event", ["page_view", "view_checkout", "checkout_submit"])
+        .gte("created_at", since)
+        .order("created_at", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error) throw new Error(error.message);
+      rows.push(...((chunk ?? []) as Ev[]));
+      if (!chunk || chunk.length < PAGE) break;
+    }
+
+    type Sess = {
+      source: string;
+      medium: string;
+      landing: string;
+      views: number;
+      checkout: boolean;
+      ordered: boolean;
+      day: string;
+    };
+    const sessions = new Map<string, Sess>();
+    const pageViews = new Map<string, number>();
+
+    for (const r of rows) {
+      const sid = r.session_id ?? `row:${r.created_at}`;
+      const p = (r.props ?? {}) as Record<string, unknown>;
+      let s = sessions.get(sid);
+      if (!s) {
+        s = {
+          source: typeof p.src === "string" ? p.src : "unknown",
+          medium: typeof p.src_medium === "string" ? p.src_medium : "unknown",
+          landing: typeof p.landing === "string" ? p.landing : r.path ?? "unknown",
+          views: 0,
+          checkout: false,
+          ordered: false,
+          day: String(r.created_at).slice(0, 10),
+        };
+        sessions.set(sid, s);
+      } else if (s.source === "unknown" && typeof p.src === "string") {
+        s.source = p.src;
+        s.medium = typeof p.src_medium === "string" ? p.src_medium : s.medium;
+        if (typeof p.landing === "string") s.landing = p.landing;
+      }
+      if (r.event === "page_view") {
+        s.views += 1;
+        const page = typeof p.page === "string" ? p.page : r.path ?? "unknown";
+        pageViews.set(page, (pageViews.get(page) ?? 0) + 1);
+      } else if (r.event === "view_checkout") s.checkout = true;
+      else if (r.event === "checkout_submit") s.ordered = true;
+    }
+
+    type Agg = { label: string; sessions: number; views: number; checkout: number; orders: number; conv_pct: number };
+    const group = (key: (s: Sess) => string) => {
+      const m = new Map<string, Agg>();
+      for (const s of sessions.values()) {
+        const k = key(s);
+        const a = m.get(k) ?? { label: k, sessions: 0, views: 0, checkout: 0, orders: 0, conv_pct: 0 };
+        a.sessions += 1;
+        a.views += s.views;
+        if (s.checkout) a.checkout += 1;
+        if (s.ordered) a.orders += 1;
+        m.set(k, a);
+      }
+      return [...m.values()]
+        .map((a) => ({ ...a, conv_pct: a.sessions ? +((a.orders / a.sessions) * 100).toFixed(1) : 0 }))
+        .sort((a, b) => b.sessions - a.sessions);
+    };
+
+    const all = [...sessions.values()];
+    const organic = all.filter((s) => s.medium === "organic");
+    return {
+      totals: {
+        sessions: all.length,
+        pageViews: [...pageViews.values()].reduce((a, b) => a + b, 0),
+        orders: all.filter((s) => s.ordered).length,
+        organicSessions: organic.length,
+        organicOrders: organic.filter((s) => s.ordered).length,
+      },
+      bySource: group((s) => (s.medium && s.medium !== "unknown" ? `${s.source} / ${s.medium}` : s.source)).slice(0, 20),
+      byLanding: group((s) => s.landing).slice(0, 25),
+      byDay: group((s) => s.day).sort((a, b) => (a.label < b.label ? 1 : -1)),
+      topPages: [...pageViews.entries()]
+        .map(([page, views]) => ({ page, views }))
+        .sort((a, b) => b.views - a.views)
+        .slice(0, 25),
+    };
+  });

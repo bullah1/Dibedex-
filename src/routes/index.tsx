@@ -30,8 +30,43 @@ const PRODUCT_DESC =
   "Dibedex 500 mg Capsule — জামুন বীজের নির্যাসে তৈরি Ayurvedic ডায়াবেটিস সাপোর্ট। Dibedex 500 price in Bangladesh ৳৩৫০ থেকে শুরু। Review, side effects (bangla), সঠিক নিয়মে সেবন ও অর্ডার — সারা বাংলাদেশে Cash on Delivery।";
 const PRODUCT_IMG = DIBEDEX_IMG_ABS;
 
+/** aggregateRating + review entries for the Product schema, from real testimonials. */
+function reviewSchema(list: Testimonial[]): Record<string, unknown> {
+  const rated = list.filter((t) => t.rating >= 1 && t.rating <= 5 && t.text?.trim());
+  if (rated.length === 0) return {};
+  const avg = rated.reduce((a, t) => a + t.rating, 0) / rated.length;
+  return {
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: avg.toFixed(1),
+      reviewCount: rated.length,
+      bestRating: "5",
+      worstRating: "1",
+    },
+    review: rated.slice(0, 10).map((t) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: t.name },
+      reviewRating: { "@type": "Rating", ratingValue: String(t.rating), bestRating: "5", worstRating: "1" },
+      reviewBody: t.text.slice(0, 500),
+    })),
+  };
+}
+
 export const Route = createFileRoute("/")({
-  head: () => ({
+  // Reviews are loaded on the server too, so Google sees them in the HTML and
+  // in the Product schema (star rating in search results).
+  loader: async () => {
+    try {
+      const testimonials = await Promise.race([
+        fetchTestimonials(),
+        new Promise<Testimonial[]>((r) => setTimeout(() => r([]), 2500)),
+      ]);
+      return { testimonials };
+    } catch {
+      return { testimonials: [] as Testimonial[] };
+    }
+  },
+  head: ({ loaderData }) => ({
     meta: [
       { title: PRODUCT_TITLE },
       { name: "description", content: PRODUCT_DESC },
@@ -115,6 +150,7 @@ export const Route = createFileRoute("/")({
             suggestedMinAge: 18,
             geographicArea: { "@type": "Country", name: "Bangladesh" },
           },
+          ...reviewSchema(loaderData?.testimonials ?? []),
           productID: "dbx-syz-500-30",
           inProductGroupWithID: "dbx-syz-500",
           offers: [
@@ -284,7 +320,8 @@ export const Route = createFileRoute("/")({
 
 function LandingPage() {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const initial = Route.useLoaderData();
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(initial?.testimonials ?? []);
   useAnalyticsAutoTrack();
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { detectDistrict } from "@/lib/districts";
 import { z } from "zod";
 
 import { MAX_ITEM_QTY, quote } from "@/lib/catalog";
@@ -76,7 +77,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       .insert({
         full_name: data.full_name,
         phone: data.phone,
-        district: "N/A",
+        district: detectDistrict(data.address) ?? "N/A",
         address: data.address,
         quantity: q.units,
         payment_method: "cod",

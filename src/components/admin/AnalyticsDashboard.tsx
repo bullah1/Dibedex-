@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { orderDistrict } from "@/lib/districts";
 import {
   Area,
   AreaChart,
@@ -34,6 +35,7 @@ type Order = {
   id: string;
   full_name: string;
   district: string;
+  address?: string | null;
   quantity: number;
   product_name: string;
   product_price: number;
@@ -134,7 +136,10 @@ export function AnalyticsDashboard({ orders }: { orders: Order[] }) {
 
     // Top districts
     const distMap = new Map<string, number>();
-    for (const o of orders) distMap.set(o.district, (distMap.get(o.district) ?? 0) + 1);
+    for (const o of orders) {
+      const d = orderDistrict(o);
+      distMap.set(d, (distMap.get(d) ?? 0) + 1);
+    }
     const topDistricts = [...distMap.entries()]
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count)
@@ -373,7 +378,7 @@ export function AnalyticsDashboard({ orders }: { orders: Order[] }) {
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium">{o.full_name}</div>
                   <div className="text-xs text-muted-foreground">
-                    {o.district} · {new Date(o.created_at).toLocaleString("en-GB")}
+                    {orderDistrict(o)} · {new Date(o.created_at).toLocaleString("en-GB")}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">

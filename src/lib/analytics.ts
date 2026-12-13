@@ -20,6 +20,7 @@ type AnalyticsWindow = Window & {
 };
 
 const PERSIST_EVENTS = new Set([
+  "page_view",
   "view_checkout",
   "begin_checkout",
   "checkout_submit",
@@ -41,6 +42,85 @@ function getSessionId(): string {
     return sid;
   } catch {
     return "anon";
+  }
+}
+
+
+/**
+ * First-touch traffic source for this browser session: where the visitor came
+ * from (Google search, Facebook, direct …) and which page they landed on.
+ * Stored once per session and attached to every persisted event, so the admin
+ * can see orders per source and per landing page.
+ */
+const ATTR_KEY = "dibedex:attr";
+export type Attribution = {
+  source: string; // google, facebook, direct, bing, youtube, referral:<host>, or utm_source
+  medium: string; // organic, paid, social, referral, direct
+  campaign?: string;
+  landing: string;
+  referrer?: string;
+};
+
+function classify(): Attribution {
+  const url = new URL(window.location.href);
+  const q = url.searchParams;
+  const landing = url.pathname;
+  const ref = document.referrer;
+  let refHost = "";
+  try {
+    refHost = ref ? new URL(ref).hostname.replace(/^www\./, "") : "";
+  } catch {
+    /* ignore */
+  }
+  const utmSource = q.get("utm_source");
+  const campaign = q.get("utm_campaign") || undefined;
+  if (utmSource) {
+    const s = utmSource.toLowerCase();
+    const src = /^(fb|facebook|ig|instagram|meta)$/.test(s) ? "facebook" : s;
+    const medium = (q.get("utm_medium") || (q.get("fbclid") || q.get("gclid") ? "paid" : "campaign")).toLowerCase();
+    return { source: src, medium, campaign, landing, referrer: refHost || undefined };
+  }
+  if (q.get("gclid") || q.get("gbraid") || q.get("wbraid")) {
+    return { source: "google", medium: "paid", campaign, landing, referrer: refHost || undefined };
+  }
+  if (q.get("fbclid")) {
+    return { source: "facebook", medium: "social", campaign, landing, referrer: refHost || undefined };
+  }
+  if (!refHost || refHost === window.location.hostname.replace(/^www\./, "")) {
+    return { source: "direct", medium: "direct", landing };
+  }
+  const engines: Array<[RegExp, string]> = [
+    [/(^|\.)google\./, "google"],
+    [/(^|\.)bing\.com$/, "bing"],
+    [/(^|\.)yahoo\./, "yahoo"],
+    [/(^|\.)duckduckgo\.com$/, "duckduckgo"],
+    [/(^|\.)yandex\./, "yandex"],
+  ];
+  for (const [re, name] of engines) {
+    if (re.test(refHost)) return { source: name, medium: "organic", landing, referrer: refHost };
+  }
+  if (/(facebook|fb)\.com$|messenger\.com$|instagram\.com$|fb\.me$/.test(refHost)) {
+    return { source: "facebook", medium: "social", landing, referrer: refHost };
+  }
+  if (/youtube\.com$|youtu\.be$/.test(refHost)) {
+    return { source: "youtube", medium: "social", landing, referrer: refHost };
+  }
+  if (/chatgpt\.com$|openai\.com$|perplexity\.ai$|claude\.ai$|gemini\.google\.com$/.test(refHost)) {
+    return { source: "ai:" + refHost, medium: "referral", landing, referrer: refHost };
+  }
+  return { source: "referral:" + refHost, medium: "referral", landing, referrer: refHost };
+}
+
+export function getAttribution(): Attribution | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const saved = sessionStorage.getItem(ATTR_KEY);
+    if (saved) return JSON.parse(saved) as Attribution;
+    const a = classify();
+    sessionStorage.setItem(ATTR_KEY, JSON.stringify(a));
+    return a;
+  } catch {
+    return classify();
   }
 }
 
@@ -98,6 +178,18 @@ function makeEventId(name: string): string {
     .slice(2, 8)}`;
 }
 
+function attrProps(): Props {
+  const a = getAttribution();
+  if (!a) return {};
+  return {
+    src: a.source,
+    src_medium: a.medium,
+    src_campaign: a.campaign,
+    landing: a.landing,
+    ref_host: a.referrer,
+  };
+}
+
 function persistEvent(event: string, props: Props) {
 
   if (typeof window === "undefined") return;
@@ -108,7 +200,7 @@ function persistEvent(event: string, props: Props) {
       device: getDevice(),
       session_id: getSessionId(),
       path: window.location.pathname,
-      props,
+      props: { ...props, ...attrProps() },
     });
     const url = "/api/public/track";
     const blob = new Blob([payload], { type: "application/json" });
@@ -231,4 +323,18 @@ function nearestSectionId(el: HTMLElement): string | undefined {
     node = node.parentElement;
   }
   return undefined;
+}
+
+/**
+ * Fires page_view on every client-side navigation (and the first load).
+ * Admin pages are skipped so they don't pollute the traffic report.
+ */
+export function usePageViewTracking(pathname: string) {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (/^\/admin/i.test(pathname)) return;
+    // Resolve attribution BEFORE the first event so it captures the real referrer.
+    getAttribution();
+    track("page_view", { page: pathname, title: document.title });
+  }, [pathname]);
 }

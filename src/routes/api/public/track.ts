@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 const TRACKED_EVENTS = new Set([
+  "page_view",
   "view_checkout",
   "begin_checkout",
   "checkout_submit",
