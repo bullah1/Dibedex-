@@ -25,9 +25,9 @@ import { AdSlot } from "@/components/site/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
 
 const PRODUCT_TITLE =
-  "Dibedex 500 — Price in Bangladesh, Review, Side Effects (Bangla) | ডিবেডেক্স ৫০০ ক্যাপসুল অর্ডার";
+  "Dibedex 500 (Tablet / Capsule) — Price in Bangladesh, Review, Side Effects | ডিবেডেক্স ৫০০ ট্যাবলেট";
 const PRODUCT_DESC =
-  "Dibedex 500 mg Capsule — জামুন বীজের নির্যাসে তৈরি Ayurvedic ডায়াবেটিস সাপোর্ট। Dibedex 500 price in Bangladesh ৳৩৫০ থেকে শুরু। Review, side effects (bangla), সঠিক নিয়মে সেবন ও অর্ডার — সারা বাংলাদেশে Cash on Delivery।";
+  "Dibedex 500 mg (অনেকে বলেন Dibedex tablet) — জামুন বীজের নির্যাসে তৈরি Ayurvedic ডায়াবেটিস সাপোর্ট ক্যাপসুল। Dibedex 500 price in Bangladesh ৳৩৫০ থেকে। Review, side effects, সেবনবিধি ও অর্ডার — সারা বাংলাদেশে Cash on Delivery।";
 const PRODUCT_IMG = DIBEDEX_IMG_ABS;
 
 /** aggregateRating + review entries for the Product schema, from real testimonials. */
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/")({
       {
         name: "keywords",
         content:
-          "Dibedex, Dibedex 500, Dibedex 500mg, Dibedex 500 capsule, Dibedex 500 price in Bangladesh, Dibedex 500 price, Dibedex 500 review, Dibedex 500 side effects, Dibedex 500 side effects bangla, Dibedex 500 bangla, Dibedex 500 order, Dibedex Syzygium 500 mg, ডিবেডেক্স ৫০০, ডিবেডেক্স ক্যাপসুল, ডায়াবেটিস ক্যাপসুল, ডায়াবেটিসের ঔষধ, জামুন বীজ ক্যাপসুল, ayurvedic diabetes medicine bd, blood sugar control Bangladesh",
+          "Dibedex, Dibedex 500, Dibedex tablet, Dibedex 500 tablet, cap dibedex, Dibedex capsule, ডিবেডেক্স ট্যাবলেট, ডাইবিডেক্স, Dibedex 500mg, Dibedex 500 capsule, Dibedex 500 price in Bangladesh, Dibedex 500 price, Dibedex 500 review, Dibedex 500 side effects, Dibedex 500 side effects bangla, Dibedex 500 bangla, Dibedex 500 order, Dibedex Syzygium 500 mg, ডিবেডেক্স ৫০০, ডিবেডেক্স ক্যাপসুল, ডায়াবেটিস ক্যাপসুল, ডায়াবেটিসের ঔষধ, জামুন বীজ ক্যাপসুল, ayurvedic diabetes medicine bd, blood sugar control Bangladesh",
       },
 
       { name: "author", content: "Dibedex" },
@@ -128,6 +128,11 @@ export const Route = createFileRoute("/")({
             "Dibedex 500",
             "Dibedex 500mg",
             "Dibedex 500 Capsule",
+            "Dibedex Tablet",
+            "Dibedex 500 Tablet",
+            "Cap Dibedex",
+            "ডিবেডেক্স ট্যাবলেট",
+            "ডাইবিডেক্স",
             "Dibedex Syzygium 500 mg",
             "ডিবেডেক্স ৫০০ mg",
             "ডিবেডেক্স ৫০০",
@@ -214,6 +219,14 @@ export const Route = createFileRoute("/")({
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Dibedex 500 mg একটি আয়ুর্বেদিক হারবাল ক্যাপসুল, যা প্রাকৃতিক জামুন (Syzygium Jambolanum) বীজের নির্যাসে তৈরি এবং স্বাস্থ্যকর ব্লাড সুগার ম্যানেজমেন্টে সহায়ক।",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Dibedex tablet আর Dibedex 500 capsule কি একই?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "হ্যাঁ। অনেকে একে Dibedex tablet বা Cap Dibedex বলেন, তবে Dibedex 500 mg আসলে ক্যাপসুল। প্যাকেটে বাংলায় লেখা থাকে \"ডাইবিডেক্স — সিযিজিয়াম ৫০০ মিঃ গ্রাঃ\"। প্রস্তুতকারক Index Laboratories Ltd.।",
               },
             },
             {
@@ -337,7 +350,7 @@ function LandingPage() {
     <div className="min-h-screen bg-white pb-20 md:pb-0">
       <SiteHeader />
       <main>
-        <ProductHero whatsappNumber={settings.whatsapp_number} />
+        <ProductHero whatsappNumber={settings.whatsapp_number} callNumber={settings.call_number} />
         <TrustStrip />
         <BenefitsGrid />
         <ProductDetails />

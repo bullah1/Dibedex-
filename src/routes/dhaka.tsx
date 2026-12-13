@@ -4,6 +4,26 @@ import { buildWhatsAppLink } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Phone, ShoppingBag, Truck, Clock, MapPin } from "lucide-react";
 import ogDhaka from "@/assets/og-dhaka.jpg";
+import { DHAKA_AREAS } from "@/lib/dhaka-areas";
+
+const FAQS = [
+  {
+    q: "ঢাকায় Dibedex 500 কত দিনে পাব?",
+    a: "ঢাকা সিটিতে অর্ডার কনফার্ম হওয়ার পর সাধারণত ২৪–৪৮ ঘণ্টার মধ্যে ডেলিভারি হয়। সাভার-কেরানীগঞ্জের মতো এলাকায় ৪৮–৭২ ঘণ্টা লাগতে পারে।",
+  },
+  {
+    q: "ঢাকায় Dibedex 500 এর দাম কত?",
+    a: "৩০ ক্যাপসুল ৳৩৫০, ৬০ ক্যাপসুল ৳৬৫০ এবং ৯০ ক্যাপসুল ৳৯৫০। সঙ্গে ডেলিভারি চার্জ, যা অর্ডার ফর্মে দেখানো হয়।",
+  },
+  {
+    q: "ঢাকায় কি ক্যাশ অন ডেলিভারি আছে?",
+    a: "হ্যাঁ। ঢাকার সব থানায় প্রোডাক্ট হাতে পেয়ে টাকা দেওয়া যায়। আগে কোনো পেমেন্ট লাগে না।",
+  },
+  {
+    q: "Dibedex tablet আর Dibedex 500 capsule কি একই?",
+    a: "হ্যাঁ। অনেকে Dibedex tablet বলেন, তবে Dibedex 500 mg আসলে ক্যাপসুল। প্রস্তুতকারক Index Laboratories Ltd.।",
+  },
+];
 
 
 const CITY = "Dhaka";
@@ -15,7 +35,7 @@ const WA = buildWhatsAppLink("8801306383938", "আমি ঢাকা থেক�
 export const Route = createFileRoute("/dhaka")({
   head: () => ({
     meta: [
-      { title: "ঢাকায় Dibedex ডেলিভারি — Same-Day COD | Dibedex Dhaka" },
+      { title: "ঢাকায় Dibedex 500 (Tablet) ডেলিভারি — ২৪–৪৮ ঘণ্টা, Cash on Delivery | Dibedex Dhaka" },
       {
         name: "description",
         content:
@@ -92,6 +112,18 @@ export const Route = createFileRoute("/dhaka")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: "https://dibedex.com" },
@@ -123,6 +155,27 @@ function DhakaPage() {
         ডেলিভারি করা হয়।
       </p>
 
+      <h2>এলাকা অনুযায়ী বিস্তারিত</h2>
+      <p className="not-prose flex flex-wrap gap-2 text-sm">
+        {DHAKA_AREAS.map((a) => (
+          <Link
+            key={a.slug}
+            to="/dhaka/$area"
+            params={{ area: a.slug }}
+            className="rounded-full border px-3 py-1 hover:bg-muted"
+          >
+            {a.loc} ডেলিভারি
+          </Link>
+        ))}
+      </p>
+
+      <h2>Dibedex 500 এর দাম</h2>
+      <ul>
+        <li>৩০ ক্যাপসুল — ৳৩৫০</li>
+        <li>৬০ ক্যাপসুল — ৳৬৫০</li>
+        <li>৯০ ক্যাপসুল — ৳৯৫০</li>
+      </ul>
+
       <h2>ডেলিভারি চার্জ ও সময়</h2>
       <ul>
         <li>ঢাকা সিটি: ৳৬০ · ২৪–৪৮ ঘণ্টা</li>
@@ -137,6 +190,14 @@ function DhakaPage() {
         <li>প্রোডাক্ট চেক করে তারপর পেমেন্ট</li>
         <li>১০০% অরিজিনাল আয়ুর্বেদিক ফর্মুলা</li>
       </ul>
+
+      <h2>সাধারণ জিজ্ঞাসা</h2>
+      {FAQS.map((f) => (
+        <div key={f.q}>
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))}
 
       <h2>ঢাকা থেকে অর্ডার করুন</h2>
       <p>নিচের যেকোনো উপায়ে অর্ডার করতে পারেন — মাত্র ২ মিনিটে।</p>

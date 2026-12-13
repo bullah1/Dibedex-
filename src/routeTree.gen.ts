@@ -25,6 +25,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as DhakaAreaRouteImport } from './routes/dhaka_.$area'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as ApiPublicAbandonedRouteImport } from './routes/api/public/abandoned'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
@@ -109,6 +110,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DhakaAreaRoute = DhakaAreaRouteImport.update({
+  id: '/dhaka_/$area',
+  path: '/dhaka/$area',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductSlugRoute = ProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/dhaka/$area': typeof DhakaAreaRoute
   '/product/$slug': typeof ProductSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/api/public/abandoned': typeof ApiPublicAbandonedRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/dhaka/$area': typeof DhakaAreaRoute
   '/product/$slug': typeof ProductSlugRoute
   '/blog': typeof BlogIndexRoute
   '/api/public/abandoned': typeof ApiPublicAbandonedRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/dhaka_/$area': typeof DhakaAreaRoute
   '/product/$slug': typeof ProductSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/api/public/abandoned': typeof ApiPublicAbandonedRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms-and-conditions'
     | '/blog/$slug'
+    | '/dhaka/$area'
     | '/product/$slug'
     | '/blog/'
     | '/api/public/abandoned'
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms-and-conditions'
     | '/blog/$slug'
+    | '/dhaka/$area'
     | '/product/$slug'
     | '/blog'
     | '/api/public/abandoned'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms-and-conditions'
     | '/blog/$slug'
+    | '/dhaka_/$area'
     | '/product/$slug'
     | '/blog/'
     | '/api/public/abandoned'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  DhakaAreaRoute: typeof DhakaAreaRoute
   ProductSlugRoute: typeof ProductSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicAbandonedRoute: typeof ApiPublicAbandonedRoute
@@ -391,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dhaka_/$area': {
+      id: '/dhaka_/$area'
+      path: '/dhaka/$area'
+      fullPath: '/dhaka/$area'
+      preLoaderRoute: typeof DhakaAreaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$slug': {
       id: '/product/$slug'
       path: '/product/$slug'
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,
   BlogSlugRoute: BlogSlugRoute,
+  DhakaAreaRoute: DhakaAreaRoute,
   ProductSlugRoute: ProductSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPublicAbandonedRoute: ApiPublicAbandonedRoute,

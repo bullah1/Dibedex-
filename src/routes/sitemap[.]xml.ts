@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BLOG_POSTS } from "@/lib/blog";
 import { PRODUCTS } from "@/lib/catalog";
 import { CITIES } from "@/lib/cities";
+import { DHAKA_AREAS } from "@/lib/dhaka-areas";
 import type {} from "@tanstack/react-start";
 
 const BASE_URL = "https://dibedex.com";
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
-          { path: "/dhaka", changefreq: "monthly", priority: "0.8" },
+          { path: "/dhaka", changefreq: "monthly", priority: "0.9" },
+          ...DHAKA_AREAS.map((a) => ({ path: `/dhaka/${a.slug}`, changefreq: "monthly" as const, priority: "0.8" })),
           { path: "/chittagong", changefreq: "monthly", priority: "0.8" },
           ...CITIES.map((c) => ({ path: `/${c.slug}`, changefreq: "monthly" as const, priority: "0.7" })),
           { path: "/blog", changefreq: "weekly", priority: "0.7" },

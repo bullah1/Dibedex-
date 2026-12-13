@@ -1,11 +1,18 @@
-import { Star, ShoppingBag, MessageCircle, Check } from "lucide-react";
+import { Star, ShoppingBag, MessageCircle, Check, Phone } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { DIBEDEX_IMG } from "@/lib/dibedex-image";
 import { PACKAGES, selectPackage, useSelectedPackage } from "@/lib/packages";
 import { buildWhatsAppLink } from "@/lib/site";
 import { track } from "@/lib/analytics";
 import { ACCENT, ACCENT_SOFT, HAIRLINE, INK, SANS, SUBTLE } from "./theme";
 
-export function ProductHero({ whatsappNumber }: { whatsappNumber: string }) {
+export function ProductHero({
+  whatsappNumber,
+  callNumber,
+}: {
+  whatsappNumber: string;
+  callNumber?: string;
+}) {
   const { pkg, id } = useSelectedPackage();
   const save = pkg.mrp - pkg.price;
   const off = Math.round((save / pkg.mrp) * 100);
@@ -229,8 +236,24 @@ export function ProductHero({ whatsappNumber }: { whatsappNumber: string }) {
             </a>
           </div>
 
-          <p className="mt-4 text-center text-[12.5px]" style={{ color: SUBTLE }}>
+          {callNumber && (
+            <a
+              href={`tel:${callNumber}`}
+              className="mt-3 flex items-center justify-center gap-1.5 text-[14px] font-semibold"
+              style={{ color: ACCENT }}
+            >
+              <Phone className="h-4 w-4" strokeWidth={2.2} />
+              কল করে অর্ডার করুন: {callNumber}
+            </a>
+          )}
+
+          <p className="mt-3 text-center text-[12.5px]" style={{ color: SUBTLE }}>
             ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে ডেলিভারি · ১০০% অরিজিনাল
+          </p>
+          <p className="mt-1.5 text-center text-[12.5px]">
+            <Link to="/dhaka" className="font-medium underline underline-offset-2" style={{ color: ACCENT }}>
+              ঢাকায় ২৪–৪৮ ঘণ্টায় ডেলিভারি
+            </Link>
           </p>
         </div>
       </div>

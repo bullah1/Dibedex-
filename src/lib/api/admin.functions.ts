@@ -457,7 +457,7 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
       const { data: chunk, error } = await supabaseAdmin
         .from("analytics_events")
         .select("event, session_id, path, props, created_at")
-        .in("event", ["page_view", "view_checkout", "checkout_submit"])
+        .in("event", ["page_view", "view_checkout", "checkout_submit", "cta_click"])
         .gte("created_at", since)
         .order("created_at", { ascending: true })
         .range(from, from + PAGE - 1);
@@ -473,6 +473,8 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
       views: number;
       checkout: boolean;
       ordered: boolean;
+      called: boolean;
+      whatsapp: boolean;
       day: string;
     };
     const sessions = new Map<string, Sess>();
@@ -490,6 +492,8 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
           views: 0,
           checkout: false,
           ordered: false,
+          called: false,
+          whatsapp: false,
           day: String(r.created_at).slice(0, 10),
         };
         sessions.set(sid, s);
@@ -504,18 +508,43 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
         pageViews.set(page, (pageViews.get(page) ?? 0) + 1);
       } else if (r.event === "view_checkout") s.checkout = true;
       else if (r.event === "checkout_submit") s.ordered = true;
+      else if (r.event === "cta_click") {
+        const blob = `${p.type ?? ""} ${p.href ?? ""} ${p.location ?? ""}`.toLowerCase();
+        if (/call|tel:/.test(blob)) s.called = true;
+        else if (/whatsapp|wa\.me/.test(blob)) s.whatsapp = true;
+      }
     }
 
-    type Agg = { label: string; sessions: number; views: number; checkout: number; orders: number; conv_pct: number };
+    type Agg = {
+      label: string;
+      sessions: number;
+      views: number;
+      checkout: number;
+      orders: number;
+      calls: number;
+      whatsapp: number;
+      conv_pct: number;
+    };
     const group = (key: (s: Sess) => string) => {
       const m = new Map<string, Agg>();
       for (const s of sessions.values()) {
         const k = key(s);
-        const a = m.get(k) ?? { label: k, sessions: 0, views: 0, checkout: 0, orders: 0, conv_pct: 0 };
+        const a = m.get(k) ?? {
+          label: k,
+          sessions: 0,
+          views: 0,
+          checkout: 0,
+          orders: 0,
+          calls: 0,
+          whatsapp: 0,
+          conv_pct: 0,
+        };
         a.sessions += 1;
         a.views += s.views;
         if (s.checkout) a.checkout += 1;
         if (s.ordered) a.orders += 1;
+        if (s.called) a.calls += 1;
+        if (s.whatsapp) a.whatsapp += 1;
         m.set(k, a);
       }
       return [...m.values()]
@@ -530,6 +559,8 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
         sessions: all.length,
         pageViews: [...pageViews.values()].reduce((a, b) => a + b, 0),
         orders: all.filter((s) => s.ordered).length,
+        calls: all.filter((s) => s.called).length,
+        whatsapp: all.filter((s) => s.whatsapp).length,
         organicSessions: organic.length,
         organicOrders: organic.filter((s) => s.ordered).length,
       },

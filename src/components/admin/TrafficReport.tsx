@@ -25,6 +25,8 @@ type Agg = {
   views: number;
   checkout: number;
   orders: number;
+  calls: number;
+  whatsapp: number;
   conv_pct: number;
 };
 type Report = {
@@ -32,6 +34,8 @@ type Report = {
     sessions: number;
     pageViews: number;
     orders: number;
+    calls: number;
+    whatsapp: number;
     organicSessions: number;
     organicOrders: number;
   };
@@ -94,13 +98,15 @@ export function TrafficReport({ token }: { token: string }) {
             <TableHead className="text-right">Page views</TableHead>
             <TableHead className="text-right">Checkout দেখেছে</TableHead>
             <TableHead className="text-right">অর্ডার</TableHead>
+            <TableHead className="text-right">কল</TableHead>
+            <TableHead className="text-right">WhatsApp</TableHead>
             <TableHead className="text-right">Conv %</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">
+              <TableCell colSpan={8} className="text-center text-sm text-muted-foreground">
                 এখনো কোনো ডেটা নেই।
               </TableCell>
             </TableRow>
@@ -114,6 +120,8 @@ export function TrafficReport({ token }: { token: string }) {
                 <TableCell className="text-right">{r.views}</TableCell>
                 <TableCell className="text-right">{r.checkout}</TableCell>
                 <TableCell className="text-right font-semibold">{r.orders}</TableCell>
+                <TableCell className="text-right">{r.calls}</TableCell>
+                <TableCell className="text-right">{r.whatsapp}</TableCell>
                 <TableCell className="text-right">{r.conv_pct}%</TableCell>
               </TableRow>
             ))
@@ -175,6 +183,8 @@ export function TrafficReport({ token }: { token: string }) {
               hint={`মোটের ${organicShare}%`}
             />
             <Stat title="SEO থেকে অর্ডার" value={t.organicOrders} hint={`মোট অর্ডার ${t.orders}`} />
+            <Stat title="কল বাটনে ক্লিক" value={t.calls} hint="ফোনে অর্ডার করতে চেয়েছে" />
+            <Stat title="WhatsApp ক্লিক" value={t.whatsapp} />
           </div>
 
           <div className="space-y-2">
