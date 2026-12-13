@@ -94,6 +94,12 @@ export function PremiumFaq({
               <p className="mt-1 text-[13.5px]" style={{ color: SUBTLE }}>
                 আমাদের সাপোর্ট টিম প্রতিদিন সকাল ৯টা – রাত ৯টা পর্যন্ত।
               </p>
+              <p className="mt-1.5 text-[13.5px]">
+                ফার্মেসি বা ডিলার?{" "}
+                <a href="/wholesale" className="font-semibold underline underline-offset-2" style={{ color: ACCENT }}>
+                  পাইকারি দাম জানুন
+                </a>
+              </p>
             </div>
             <div className="flex gap-2">
               <a

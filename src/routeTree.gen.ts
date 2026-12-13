@@ -23,6 +23,7 @@ import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
+import { Route as WholesaleRouteImport } from './routes/wholesale'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DhakaAreaRouteImport } from './routes/dhaka_.$area'
@@ -100,6 +101,11 @@ const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
   path: '/terms-and-conditions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WholesaleRoute = WholesaleRouteImport.update({
+  id: '/wholesale',
+  path: '/wholesale',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/shipping-policy': typeof ShippingPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
+  '/wholesale': typeof WholesaleRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dhaka/$area': typeof DhakaAreaRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/shipping-policy': typeof ShippingPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
+  '/wholesale': typeof WholesaleRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dhaka/$area': typeof DhakaAreaRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/shipping-policy': typeof ShippingPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
+  '/wholesale': typeof WholesaleRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dhaka_/$area': typeof DhakaAreaRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/sitemap.xml'
     | '/terms-and-conditions'
+    | '/wholesale'
     | '/blog/$slug'
     | '/dhaka/$area'
     | '/product/$slug'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/sitemap.xml'
     | '/terms-and-conditions'
+    | '/wholesale'
     | '/blog/$slug'
     | '/dhaka/$area'
     | '/product/$slug'
@@ -259,6 +270,7 @@ export interface FileRouteTypes {
     | '/shipping-policy'
     | '/sitemap.xml'
     | '/terms-and-conditions'
+    | '/wholesale'
     | '/blog/$slug'
     | '/dhaka_/$area'
     | '/product/$slug'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   ShippingPolicyRoute: typeof ShippingPolicyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
+  WholesaleRoute: typeof WholesaleRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DhakaAreaRoute: typeof DhakaAreaRoute
   ProductSlugRoute: typeof ProductSlugRoute
@@ -390,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsAndConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wholesale': {
+      id: '/wholesale'
+      path: '/wholesale'
+      fullPath: '/wholesale'
+      preLoaderRoute: typeof WholesaleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -450,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShippingPolicyRoute: ShippingPolicyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,
+  WholesaleRoute: WholesaleRoute,
   BlogSlugRoute: BlogSlugRoute,
   DhakaAreaRoute: DhakaAreaRoute,
   ProductSlugRoute: ProductSlugRoute,

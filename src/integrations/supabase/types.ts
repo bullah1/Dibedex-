@@ -293,6 +293,51 @@ export type Database = {
         }
         Relationships: []
       }
+      wholesale_inquiries: {
+        Row: {
+          admin_note: string | null
+          business_name: string
+          contact_name: string
+          created_at: string
+          id: string
+          location: string
+          note: string | null
+          phone: string
+          quantity: number
+          source: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string | null
+          business_name: string
+          contact_name: string
+          created_at?: string
+          id?: string
+          location: string
+          note?: string | null
+          phone: string
+          quantity: number
+          source?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          business_name?: string
+          contact_name?: string
+          created_at?: string
+          id?: string
+          location?: string
+          note?: string | null
+          phone?: string
+          quantity?: number
+          source?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

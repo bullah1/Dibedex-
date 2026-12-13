@@ -573,3 +573,39 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
         .slice(0, 25),
     };
   });
+
+export const adminListWholesale = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token: z.string() }))
+  .handler(async ({ data }) => {
+    await assertAdmin(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("wholesale_inquiries")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
+    return { rows: rows ?? [] };
+  });
+
+export const adminUpdateWholesale = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      token: z.string(),
+      id: z.string().uuid(),
+      status: z.enum(["new", "quoted", "ordered", "cancelled"]).optional(),
+      admin_note: z.string().max(1000).optional(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await assertAdmin(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const update: { status?: string; admin_note?: string; updated_at: string } = {
+      updated_at: new Date().toISOString(),
+    };
+    if (data.status) update.status = data.status;
+    if (data.admin_note !== undefined) update.admin_note = data.admin_note;
+    const { error } = await supabaseAdmin.from("wholesale_inquiries").update(update).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

@@ -580,6 +580,7 @@ export function SiteFooter({
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm" style={{ color: "rgba(253,252,240,0.88)" }}>
               <li><a href="/contact" className="hover:underline">Contact Us</a></li>
+              <li><a href="/wholesale" className="hover:underline">পাইকারি (ফার্মেসি/ডিলার)</a></li>
               <li><a href="/blog" className="hover:underline">স্বাস্থ্য ব্লগ</a></li>
               <li><a href="/privacy-policy" className="hover:underline">Privacy Policy</a></li>
               <li><a href="/terms-and-conditions" className="hover:underline">Terms &amp; Conditions</a></li>
