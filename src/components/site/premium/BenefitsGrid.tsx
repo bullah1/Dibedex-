@@ -1,14 +1,22 @@
-import { Activity, Leaf, HeartPulse, Battery, ShieldCheck, Moon } from "lucide-react";
+import { Activity, Leaf, Clock, Factory, ShieldCheck, Truck } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { HAIRLINE, INK, SANS, SUBTLE, ACCENT, ACCENT_SOFT } from "./theme";
 
 const benefits = [
-  { icon: Activity, title: "ব্লাড সুগার ব্যালান্স", text: "স্বাস্থ্যকর গ্লুকোজ মেটাবলিজম সাপোর্ট করে।" },
-  { icon: Battery, title: "দিনভর এনার্জি", text: "ক্লান্তি ও দুর্বলতা কমাতে সহায়ক।" },
-  { icon: HeartPulse, title: "হার্ট ও সার্কুলেশন", text: "সামগ্রিক কার্ডিও-ওয়েলনেসে সহায়ক।" },
-  { icon: Leaf, title: "১০০% হারবাল", text: "জামুন বীজের প্রাকৃতিক নির্যাস, কোনো স্টেরয়েড নয়।" },
-  { icon: ShieldCheck, title: "GMP সার্টিফায়েড", text: "নিয়ন্ত্রিত মান ও নিরাপদ উৎপাদন প্রক্রিয়া।" },
-  { icon: Moon, title: "ভালো ঘুম ও স্বস্তি", text: "নিয়মিত রুটিনে সুস্থ অনুভূতিতে সহায়ক।" },
+  {
+    icon: Activity,
+    title: "ব্লাড সুগার ম্যানেজমেন্টে সহায়ক",
+    text: "স্বাস্থ্যকর খাদ্যাভ্যাস ও চিকিৎসার পাশাপাশি সহায়ক হিসেবে।",
+  },
+  {
+    icon: Leaf,
+    title: "জামুন বীজের নির্যাস",
+    text: "Syzygium Jambolanum বীজের প্রাকৃতিক নির্যাস, প্রতি ক্যাপসুলে ৫০০ mg।",
+  },
+  { icon: Clock, title: "সহজ সেবনবিধি", text: "দিনে ২ বার, খাবারের ৩০ মিনিট আগে ১টি করে ক্যাপসুল।" },
+  { icon: Factory, title: "Index Laboratories Ltd.", text: "দেশীয় আয়ুর্বেদিক প্রস্তুতকারকের তৈরি।" },
+  { icon: ShieldCheck, title: "ISO সার্টিফায়েড", text: "মান নিয়ন্ত্রিত উৎপাদন প্রক্রিয়া।" },
+  { icon: Truck, title: "ক্যাশ অন ডেলিভারি", text: "সারা বাংলাদেশে, প্রোডাক্ট হাতে পেয়ে পেমেন্ট।" },
 ];
 
 export function BenefitsGrid() {
@@ -16,7 +24,10 @@ export function BenefitsGrid() {
     <section id="benefits" className="bg-white" style={{ fontFamily: SANS, color: INK }}>
       <div className="mx-auto max-w-5xl px-5 py-12 md:py-20">
         <Reveal>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: ACCENT }}>
+          <p
+            className="text-[11px] font-semibold uppercase tracking-[0.18em]"
+            style={{ color: ACCENT }}
+          >
             Benefits
           </p>
           <h2 className="mt-2 max-w-lg text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[36px]">
@@ -37,8 +48,13 @@ export function BenefitsGrid() {
                 >
                   <b.icon className="h-5 w-5" strokeWidth={1.9} />
                 </span>
-                <h3 className="mt-3 text-[14px] font-semibold leading-snug md:mt-4 md:text-[16px]">{b.title}</h3>
-                <p className="mt-1 text-[12.5px] leading-snug md:mt-1.5 md:text-[14px] md:leading-relaxed" style={{ color: SUBTLE }}>
+                <h3 className="mt-3 text-[14px] font-semibold leading-snug md:mt-4 md:text-[16px]">
+                  {b.title}
+                </h3>
+                <p
+                  className="mt-1 text-[12.5px] leading-snug md:mt-1.5 md:text-[14px] md:leading-relaxed"
+                  style={{ color: SUBTLE }}
+                >
                   {b.text}
                 </p>
               </div>

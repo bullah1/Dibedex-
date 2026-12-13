@@ -521,7 +521,7 @@ export function CheckoutSection({
               <Truck className="h-4 w-4" style={{ color: "#0B6B4F" }} /> Cash on Delivery
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <BadgeCheck className="h-4 w-4" style={{ color: "#0B6B4F" }} /> Money-back Guarantee
+              <BadgeCheck className="h-4 w-4" style={{ color: "#0B6B4F" }} /> ভুল বা ক্ষতিগ্রস্ত পণ্যে রিফান্ড
             </span>
           </div>
         </div>

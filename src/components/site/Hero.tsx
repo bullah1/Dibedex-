@@ -88,7 +88,7 @@ export function Hero(_props: { whatsappNumber: string; price?: number }) {
                 className="mt-1 text-center text-[10px] font-bold md:text-xs"
                 style={{ color: EMERALD }}
               >
-                ১০০% অর্গানিক · GMP সার্টিফায়েড
+                আয়ুর্বেদিক ফর্মুলা · ISO সার্টিফায়েড
               </p>
             </div>
           </div>

@@ -12,7 +12,7 @@ const specs = [
   { label: "মূল উপাদান", value: "Syzygium Jambolanum (জামুন বীজ) 500 mg" },
   { label: "ধরন", value: "আয়ুর্বেদিক হারবাল সাপ্লিমেন্ট" },
   { label: "প্যাক সাইজ", value: "৩০ / ৬০ / ৯০ ক্যাপসুল" },
-  { label: "সার্টিফিকেশন", value: "GMP সার্টিফায়েড ম্যানুফ্যাকচারিং" },
+  { label: "সার্টিফিকেশন", value: "ISO সার্টিফায়েড" },
 ];
 
 const details = [
