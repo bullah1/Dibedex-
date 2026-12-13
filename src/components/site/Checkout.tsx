@@ -5,28 +5,16 @@ import { z } from "zod";
 import { toast } from "sonner";
 import {
   Loader2,
-  ShoppingBag,
   MessageCircle,
   Check,
-  Crown,
   Minus,
   Plus,
-  Star,
   ShieldCheck,
-  Truck,
-  BadgeCheck,
-  User,
   Phone as PhoneIcon,
-  MapPin,
-  StickyNote,
-  CheckCircle2,
-  ChevronDown,
+  Banknote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { placeOrder } from "@/lib/api/order.functions";
 import { quote } from "@/lib/catalog";
 import { clearCart, setExtraQty, setIncludeDibedex, useCart } from "@/lib/cart";
@@ -40,14 +28,14 @@ import {
   type PackageId,
 } from "@/lib/packages";
 import { track } from "@/lib/analytics";
+import { DIBEDEX_IMG } from "@/lib/dibedex-image";
 import { useExperiment } from "@/lib/ab";
 
 // A/B test: half of visitors also see "just leave your number, we'll call you".
 const CALLBACK_EXPERIMENT = { key: "callback_v1", variants: ["control", "callback"] as const };
 import { setCheckoutSubmitting } from "@/lib/checkout-state";
 
-const SANS_PREMIUM =
-  "'Inter','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif";
+const SANS_PREMIUM = "'Inter','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif";
 
 const schema = z.object({
   full_name: z.string().trim().min(2, "নাম লিখুন").max(100),
@@ -58,9 +46,8 @@ const schema = z.object({
     .max(20, "নম্বরটি দীর্ঘ হয়ে গেছে")
     .transform((v) => v.replace(/[\s\-().]/g, ""))
     .refine(
-      (v) =>
-        /^(?:\+?8801|01)[0-9]{9}$/.test(v),
-      "১১ ডিজিট মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)",
+      (v) => /^(?:\+?880|0)1[3-9][0-9]{8}$/.test(v),
+      "সঠিক মোবাইল নম্বর দিন — ০১৩ থেকে ০১৯ দিয়ে শুরু, ১১ ডিজিট",
     ),
   address: z.string().trim().min(5, "সম্পূর্ণ ঠিকানা লিখুন").max(500),
   package_id: z.enum(["p30", "p60", "p90"]),
@@ -104,7 +91,6 @@ export function CheckoutSection({
   const [done, setDone] = useState(false);
   const honeypotRef = useRef<HTMLInputElement | null>(null);
   const [showNote, setShowNote] = useState(false);
-  const [showSummary, setShowSummary] = useState(false);
   const [orderSummary, setOrderSummary] = useState<{
     lines: { key: string; name: string; detail: string; qty: number; total: number }[];
     mrp: number;
@@ -327,7 +313,13 @@ export function CheckoutSection({
 
       toast.success("অর্ডারটি গ্রহণ করা হয়েছে! আমরা শীঘ্রই কনফার্ম করব।");
       setOrderSummary({
-        lines: q.lines.map((l) => ({ key: l.key, name: l.name, detail: l.detail, qty: l.qty, total: l.total })),
+        lines: q.lines.map((l) => ({
+          key: l.key,
+          name: l.name,
+          detail: l.detail,
+          qty: l.qty,
+          total: l.total,
+        })),
         mrp: mrpTotal,
         price: subtotal,
         savings,
@@ -337,9 +329,6 @@ export function CheckoutSection({
       setDone(true);
       reset({ quantity: 1, payment_method: "cod", package_id: DEFAULT_PACKAGE_ID });
       clearCart();
-
-      const waMsg = `আমি অর্ডার করেছি।\nপ্রোডাক্ট: ${orderLabel}\nনাম: ${values.full_name}\nমোবাইল: ${values.phone}\nঠিকানা: ${values.address}\nমোট: ৳${total}`;
-      window.open(buildWhatsAppLink(settings.whatsapp_number, waMsg), "_blank");
     } catch (err) {
       console.error(err);
       track("checkout_error", {
@@ -351,7 +340,9 @@ export function CheckoutSection({
       toast.error(
         msg.includes("RATE_LIMITED")
           ? "এই নম্বর থেকে অল্প সময়ে অনেক অর্ডার এসেছে। কিছুক্ষণ পর চেষ্টা করুন বা আমাদের কল করুন।"
-          : "দুঃখিত! অর্ডার সাবমিট করা যায়নি। আবার চেষ্টা করুন।",
+          : /phone|regex|invalid/i.test(msg)
+            ? "মোবাইল নম্বরটি সঠিক নয়। ০১৩–০১৯ দিয়ে শুরু ১১ ডিজিটের নম্বর দিন।"
+            : `অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন, অথবা কল করুন ${settings.call_number}`,
       );
     } finally {
       setSubmitting(false);
@@ -369,7 +360,8 @@ export function CheckoutSection({
     // Make the failure visible: toast + scroll the first bad field into view
     // (the mobile sticky bar covers inline errors at the bottom of the form).
     const order = ["full_name", "phone", "address"] as const;
-    const first = order.find((f) => fields.includes(f)) ?? (fields[0] as keyof FormValues | undefined);
+    const first =
+      order.find((f) => fields.includes(f)) ?? (fields[0] as keyof FormValues | undefined);
     const message = (first && errs[first as string]?.message) || "অনুগ্রহ করে তথ্যগুলো পূরণ করুন";
     toast.error(message, { description: "নাম, মোবাইল নম্বর ও ঠিকানা দিতে হবে।" });
 
@@ -390,666 +382,564 @@ export function CheckoutSection({
 
   if (done && orderSummary) {
     return (
-      <section
-        id={embedded ? undefined : "order"}
-        className={
-          embedded
-            ? "px-1 py-6 font-['Inter',sans-serif]"
-            : "section-pad font-['Inter',sans-serif]"
-        }
-        style={{ backgroundColor: "#FFFFFF" }}
-      >
-        <div className="mx-auto max-w-2xl px-4 text-center">
+      <section className="px-5 pb-8 pt-8" style={{ fontFamily: SANS_PREMIUM, color: INK }}>
+        <div className="mx-auto max-w-md text-center">
           <div
-            className="mx-auto grid h-16 w-16 place-items-center rounded-full text-white shadow-lg"
-            style={{ backgroundColor: "#0B6B4F", boxShadow: "0 12px 30px rgba(6,78,59,0.35)" }}
+            className="mx-auto grid h-14 w-14 place-items-center rounded-full text-white"
+            style={{ backgroundColor: ACCENT }}
           >
-            <CheckCircle2 className="h-9 w-9" strokeWidth={2.2} />
+            <Check className="h-7 w-7" strokeWidth={3} />
           </div>
-          <h2
-            className="mt-5 text-2xl font-bold tracking-tight md:text-3xl"
-            style={{ fontFamily: SANS_PREMIUM, color: "#0B6B4F" }}
-          >
-            ধন্যবাদ! অর্ডার গ্রহণ করা হয়েছে
+          <h2 className="mt-4 text-[22px] font-semibold tracking-[-0.01em]">
+            ধন্যবাদ! অর্ডার পেয়েছি
           </h2>
-          <p className="mt-3 text-sm text-slate-600">
-            আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।
+          <p className="mt-1.5 text-[14.5px] leading-relaxed" style={{ color: SUBTLE }}>
+            আমাদের প্রতিনিধি শীঘ্রই কল করে অর্ডারটি নিশ্চিত করবেন। পণ্য হাতে পেয়ে টাকা দেবেন।
           </p>
-
-          <div
-            className="mt-6 overflow-hidden rounded-2xl bg-white text-left shadow-sm"
-            style={{ borderWidth: 1, borderColor: "#E8E8ED" }}
-          >
-            <div
-              className="px-5 py-3"
-              style={{ backgroundColor: "#FFFFFF", borderBottom: "1px solid #E8E8ED" }}
-            >
-              <h3 className="text-center text-sm font-semibold" style={{ color: "#0B6B4F" }}>
-                অর্ডার সামারি
-              </h3>
-            </div>
-            <div className="space-y-2.5 p-5 text-sm">
-              {orderSummary.lines.map((l) => (
-                <Row key={l.key} label={`${l.name} · ${l.detail} ×${l.qty}`} value={`৳ ${l.total}`} />
-              ))}
-              <Divider />
-              <Row label="MRP" value={`৳ ${orderSummary.mrp}`} />
-              {orderSummary.savings > 0 && (
-                <Row
-                  label="Discount"
-                  value={`- ৳ ${orderSummary.savings}`}
-                  valueClass="font-semibold"
-                  valueStyle={{ color: "#0B6B4F" }}
-                />
-              )}
-              <Row label="Subtotal" value={`৳ ${orderSummary.price}`} />
-              <Row label="Delivery" value={`৳ ${orderSummary.delivery}`} />
-              <div
-                className="mt-3 flex items-center justify-between border-t pt-3 text-lg font-bold"
-                style={{ borderColor: "#E8E8ED", color: "#0B6B4F" }}
-              >
-                <span>Total</span>
-                <span style={{ fontFamily: SANS_PREMIUM }}>৳ {orderSummary.total}</span>
-              </div>
-              {orderSummary.savings > 0 && (
-                <p className="text-right text-xs font-medium" style={{ color: "#0B6B4F" }}>
-                  You saved ৳ {orderSummary.savings} on this order
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button
-              onClick={() => setDone(false)}
-              variant="outline"
-              style={{ borderColor: "#E8E8ED", color: "#0B6B4F" }}
-            >
-              আবার অর্ডার করুন
-            </Button>
-            <Button
-              asChild
-              className="text-white shadow-md"
-              style={{ backgroundColor: "#0B6B4F", boxShadow: "0 6px 18px rgba(6,78,59,0.3)" }}
-            >
-              <a
-                href={buildWhatsAppLink(
-                  settings.whatsapp_number,
-                  "আমি মাত্র অর্ডার করেছি, কনফার্ম করুন।",
-                )}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp
-              </a>
-            </Button>
-          </div>
         </div>
+
+        <Group title="আপনার অর্ডার" className="mx-auto mt-6 max-w-md">
+          {orderSummary.lines.map((l) => (
+            <ReceiptRow
+              key={l.key}
+              label={`${l.name} · ${bnNum(l.detail)} × ${bn(l.qty)}`}
+              value={taka(l.total)}
+            />
+          ))}
+          {orderSummary.savings > 0 && (
+            <ReceiptRow label="ছাড়" value={`−${taka(orderSummary.savings)}`} accent />
+          )}
+          <ReceiptRow label="ডেলিভারি চার্জ" value={taka(orderSummary.delivery)} />
+          <div
+            className="flex items-baseline justify-between px-4 py-3.5"
+            style={{ borderTop: `1px solid ${HAIRLINE}` }}
+          >
+            <span className="text-[15px] font-semibold">মোট (ক্যাশ অন ডেলিভারি)</span>
+            <span className="text-[20px] font-semibold tabular-nums">
+              {taka(orderSummary.total)}
+            </span>
+          </div>
+        </Group>
+
+        <Group title="এরপর কী হবে" className="mx-auto mt-5 max-w-md">
+          {[
+            "আমরা কল করে নাম, ঠিকানা ও প্যাকেজ নিশ্চিত করব",
+            "ঢাকায় ২৪–৪৮ ঘণ্টায়, অন্যান্য জেলায় সাধারণত ৩–৫ দিনে ডেলিভারি",
+            "প্যাকেট দেখে, হাতে পেয়ে টাকা দেবেন",
+          ].map((t, i) => (
+            <div
+              key={t}
+              className="flex items-start gap-3 px-4 py-3 text-[14.5px]"
+              style={i ? { borderTop: `1px solid ${HAIRLINE}` } : undefined}
+            >
+              <span
+                className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold"
+                style={{ backgroundColor: ACCENT_SOFT, color: ACCENT }}
+              >
+                {bn(i + 1)}
+              </span>
+              {t}
+            </div>
+          ))}
+        </Group>
+
+        <div className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-2.5">
+          <a
+            href={`tel:${settings.call_number}`}
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white text-[15px] font-semibold"
+            style={{ border: `1px solid ${HAIRLINE}`, color: INK }}
+          >
+            <PhoneIcon className="h-4 w-4" style={{ color: ACCENT }} /> কল করুন
+          </a>
+          <a
+            href={buildWhatsAppLink(settings.whatsapp_number, "আমি মাত্র অর্ডার করেছি, কনফার্ম করুন।")}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white text-[15px] font-semibold"
+            style={{ border: `1px solid ${HAIRLINE}`, color: INK }}
+          >
+            <MessageCircle className="h-4 w-4" style={{ color: "#25D366" }} /> WhatsApp
+          </a>
+        </div>
+        <button
+          type="button"
+          onClick={() => setDone(false)}
+          className="mx-auto mt-4 block text-[14px] font-medium underline-offset-2 hover:underline"
+          style={{ color: ACCENT }}
+        >
+          আরেকটি অর্ডার করুন
+        </button>
       </section>
     );
   }
 
+  const activePkg = includeDibedex ? selectedPackage : null;
 
   return (
-    <section
-      id={embedded ? undefined : "order"}
-      ref={sectionRef}
-      className={
-        embedded
-          ? "px-1 py-5 font-['Inter',sans-serif]"
-          : "section-pad font-['Inter',sans-serif]"
-      }
-      style={{ backgroundColor: "#FFFFFF" }}
-    >
-      <div className="mx-auto max-w-5xl px-4">
-        <div className={embedded ? "mx-auto hidden max-w-2xl text-center" : "mx-auto max-w-2xl text-center"}>
-          <span
-            className="text-[11px] font-semibold uppercase tracking-[0.22em]"
-            style={{ color: "#0B6B4F" }}
-          >
-            Secure Checkout
-          </span>
-          <h2
-            className="mt-2 text-3xl font-bold tracking-tight md:text-4xl"
-            style={{ fontFamily: SANS_PREMIUM, color: "#0B6B4F" }}
-          >
-            এখনই <span className="italic" style={{ color: "#0B6B4F" }}>অর্ডার</span> করুন
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            নিচের ফর্মটি পূরণ করুন — ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে পৌঁছে দেওয়া হবে।
-          </p>
-
-          {/* Trust strip */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium" style={{ color: "#0B6B4F" }}>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4" style={{ color: "#0B6B4F" }} /> 100% Original
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Truck className="h-4 w-4" style={{ color: "#0B6B4F" }} /> Cash on Delivery
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <BadgeCheck className="h-4 w-4" style={{ color: "#0B6B4F" }} /> ভুল বা ক্ষতিগ্রস্ত পণ্যে রিফান্ড
-            </span>
-          </div>
-        </div>
-
-        <form
-          id="checkout-form"
-          onSubmit={handleSubmit(onSubmit, onInvalid)}
-          onFocus={markBegan}
-          className={`grid gap-6 lg:grid-cols-[1fr_360px] ${embedded ? "mt-2 pb-0 lg:pb-6" : "mt-8 pb-24 md:pb-0"}`}
-        >
-          {/* Left */}
-          <div
-            className="overflow-hidden rounded-2xl bg-white shadow-sm"
-            style={{ borderWidth: 1, borderColor: "#E8E8ED" }}
-          >
-            {includeDibedex ? (
-            <div className="p-4 md:p-5" style={{ backgroundColor: "#FFFFFF", borderBottom: "1px solid #E8E8ED" }}>
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#0B6B4F" }}>
-                  প্যাকেজ নির্বাচন
-                </p>
-                <span className="text-[10px] font-medium" style={{ color: "#0B6B4F" }}>
-                  ✓ সর্বোচ্চ মানের গ্যারান্টি
-                </span>
+    <section ref={sectionRef} style={{ fontFamily: SANS_PREMIUM, color: INK }}>
+      <form
+        id="checkout-form"
+        onSubmit={handleSubmit(onSubmit, onInvalid)}
+        onFocus={markBegan}
+        noValidate
+        className="px-4 pt-4 sm:px-6"
+      >
+        {/* 1 — What you're buying */}
+        <Group title="আপনার অর্ডার">
+          {activePkg ? (
+            <>
+              <div className="flex items-center gap-3.5 px-4 py-3.5">
+                <img
+                  src={activePkg.image ?? DIBEDEX_IMG}
+                  alt=""
+                  width={56}
+                  height={56}
+                  className="h-14 w-14 shrink-0 rounded-xl object-contain p-1"
+                  style={{ backgroundColor: "#F5F5F7" }}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15.5px] font-semibold leading-tight">Dibedex 500 mg</p>
+                  <p className="mt-0.5 text-[13.5px]" style={{ color: SUBTLE }}>
+                    {bn(activePkg.capsules)} ক্যাপসুল
+                    {activePkg.contents ? ` · ${bnNum(activePkg.short ?? "")}` : ""}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[16px] font-semibold tabular-nums">
+                    {taka(activePkg.price * qty)}
+                  </p>
+                  <p
+                    className="text-[12.5px] line-through tabular-nums"
+                    style={{ color: "#A1A1A6" }}
+                  >
+                    {taka(activePkg.mrp * qty)}
+                  </p>
+                </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                {PACKAGES.map((pkg) => {
-                  const isActive = packageId === pkg.id;
-                  const savings = pkg.mrp - pkg.price;
-                  const savePct = Math.round((savings / pkg.mrp) * 100);
-                  return (
-                    <button
-                      key={pkg.id}
-                      type="button"
-                      onClick={() => handlePackageClick(pkg.id)}
-                      className="group relative flex flex-col items-center rounded-xl px-1.5 pb-2 pt-3 text-center transition-all sm:p-2.5"
-                      style={{
-                        borderWidth: 2,
-                        borderColor: isActive ? "#0B6B4F" : "#E8E8ED",
-                        backgroundColor: isActive ? "#0B6B4F" : "white",
-                        boxShadow: isActive ? "0 8px 22px rgba(6,78,59,0.2)" : undefined,
-                      }}
-                    >
-                      {pkg.badge && (
-                        <span
-                          className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide shadow-sm text-white"
-                          style={{ backgroundColor: "#0B6B4F" }}
-                        >
-                          {pkg.badge}
-                        </span>
-                      )}
-                      <div
-                        className="mt-1 text-[11px] font-semibold"
-                        style={{ color: isActive ? "rgba(255,255,255,0.75)" : "#64748b" }}
-                      >
-                        {pkg.capsules} Capsules
-                      </div>
-                      {pkg.short && (
-                        <div
-                          className="hidden text-[9px] font-medium sm:block"
-                          style={{ color: isActive ? "rgba(255,255,255,0.8)" : "#64748b" }}
-                        >
-                          {pkg.short}
-                        </div>
-                      )}
-                      <div
-                        className="mt-0.5 text-lg font-extrabold leading-none tabular-nums"
-                        style={{ fontFamily: SANS_PREMIUM, color: isActive ? "white" : "#0B6B4F" }}
-                      >
-                        ৳{pkg.price}
-                      </div>
-                      <div
-                        className="mt-0.5 text-[10px] font-medium line-through tabular-nums"
-                        style={{ color: isActive ? "rgba(255,255,255,0.55)" : "#cbd5e1" }}
-                      >
-                        ৳{pkg.mrp}
-                      </div>
-                      <div
-                        className="mt-1 hidden rounded-full px-1.5 py-0.5 text-[9px] font-bold sm:block"
+
+              {/* Package — segmented control */}
+              <div className="px-4 pb-3.5" role="radiogroup" aria-label="প্যাকেজ">
+                <div
+                  className="grid grid-cols-3 gap-1 rounded-2xl p-1"
+                  style={{ backgroundColor: "#F2F2F5" }}
+                >
+                  {PACKAGES.map((p) => {
+                    const on = p.id === packageId;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => handlePackageClick(p.id)}
+                        className="relative flex min-h-[54px] flex-col items-center justify-center rounded-xl px-1 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1"
                         style={{
-                          backgroundColor: isActive ? "rgba(255,255,255,0.15)" : "#FDF6E3",
-                          color: isActive ? "#FDE68A" : "#0B6B4F",
+                          backgroundColor: on ? "#fff" : "transparent",
+                          boxShadow: on
+                            ? "0 1px 3px rgba(0,0,0,.08), 0 1px 1px rgba(0,0,0,.04)"
+                            : "none",
+                          outlineColor: ACCENT,
                         }}
                       >
-                        Save ৳{savings} · {savePct}%
-                      </div>
-                      {isActive && (
                         <span
-                          className="absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full text-white shadow"
-                          style={{ backgroundColor: "#0B6B4F" }}
+                          className="text-[13px] font-medium"
+                          style={{ color: on ? INK : SUBTLE }}
                         >
-                          <Check className="h-2.5 w-2.5" strokeWidth={4} />
+                          {bn(p.capsules)} ক্যাপসুল
                         </span>
-                      )}
-                    </button>
-                  );
-                })}
+                        <span
+                          className="text-[15px] font-semibold tabular-nums"
+                          style={{ color: on ? ACCENT : INK }}
+                        >
+                          {taka(p.price)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedPackage.tag && (
+                  <p className="mt-2 text-center text-[12.5px]" style={{ color: ACCENT }}>
+                    {selectedPackage.tag} · {bn(selectedPackage.mrp - selectedPackage.price)} টাকা
+                    ছাড়
+                  </p>
+                )}
               </div>
 
-              <div className="mt-2.5 flex items-center justify-end gap-2">
-                <span className="text-xs font-medium text-slate-600">পরিমাণ:</span>
-
-                <div className="ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setQty(qty - 1)}
-                    disabled={qty <= 1}
-                    aria-label="Decrease quantity"
-                    className="grid h-7 w-7 place-items-center rounded-md text-slate-700 transition disabled:opacity-40 hover:text-emerald-600"
-                  >
-                    <Minus className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="min-w-[1.75rem] text-center text-sm font-bold tabular-nums text-slate-900">
-                    {qty}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQty(qty + 1)}
-                    disabled={qty >= 20}
-                    aria-label="Increase quantity"
-                    className="grid h-7 w-7 place-items-center rounded-md text-slate-700 transition disabled:opacity-40 hover:text-emerald-600"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+              <div
+                className="flex items-center justify-between px-4 py-2.5"
+                style={{ borderTop: `1px solid ${HAIRLINE}` }}
+              >
+                <span className="text-[14.5px]">পরিমাণ</span>
+                <Stepper value={qty} onChange={setQty} max={20} label="প্যাকেজ" />
               </div>
               {cart.extras.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setIncludeDibedex(false)}
-                  className="mt-2 text-[11px] font-semibold text-slate-500 hover:underline"
+                  className="w-full px-4 pb-3 text-left text-[12.5px] font-medium hover:underline"
+                  style={{ color: SUBTLE }}
                 >
-                  Dibedex ছাড়া শুধু অন্য প্রোডাক্ট অর্ডার করুন
+                  Dibedex বাদ দিয়ে শুধু অন্য প্রোডাক্ট নিন
                 </button>
               )}
-            </div>
-            ) : (
-              <div className="flex items-center justify-between gap-3 p-4 md:p-5" style={{ borderBottom: "1px solid #E8E8ED" }}>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold" style={{ color: "#0B6B4F" }}>Dibedex 500 mg</p>
-                  <p className="text-[11px] text-slate-500">এই অর্ডারে যোগ করা নেই</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIncludeDibedex(true)}
-                  className="shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-white"
-                  style={{ backgroundColor: "#0B6B4F" }}
-                >
-                  + যোগ করুন
-                </button>
-              </div>
-            )}
-
-            {cart.extras.length > 0 && (
-              <div className="space-y-2 p-4 md:p-5" style={{ borderBottom: "1px solid #E8E8ED" }}>
-                <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#0B6B4F" }}>
-                  অন্যান্য প্রোডাক্ট
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+              <div className="min-w-0">
+                <p className="text-[15px] font-semibold">Dibedex 500 mg</p>
+                <p className="text-[13px]" style={{ color: SUBTLE }}>
+                  এই অর্ডারে যোগ করা নেই
                 </p>
-                {q.lines
-                  .filter((l) => !l.key.startsWith("dibedex-"))
-                  .map((l) => (
-                    <div key={l.key} className="flex items-center gap-3 rounded-xl border border-slate-200 p-2.5">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-slate-900">{l.name}</p>
-                        <p className="truncate text-[11px] text-slate-500">
-                          {l.detail} · ৳{l.unit}
-                        </p>
-                      </div>
-                      <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setExtraQty(l.key, l.qty - 1)}
-                          aria-label={`${l.name} কমান`}
-                          className="grid h-7 w-7 place-items-center rounded-md text-slate-700"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="min-w-[1.5rem] text-center text-sm font-bold tabular-nums">{l.qty}</span>
-                        <button
-                          type="button"
-                          onClick={() => setExtraQty(l.key, l.qty + 1)}
-                          aria-label={`${l.name} বাড়ান`}
-                          className="grid h-7 w-7 place-items-center rounded-md text-slate-700"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
               </div>
-            )}
-
-            {/* 3 essential fields — stacked, no step labels */}
-            <div className="space-y-3.5 p-4 md:space-y-4 md:p-6">
-              <Field
-                label="পূর্ণ নাম"
-                error={errors.full_name?.message}
-                icon={<User className="h-4 w-4" />}
+              <button
+                type="button"
+                onClick={() => setIncludeDibedex(true)}
+                className="h-10 shrink-0 rounded-full px-4 text-[14px] font-semibold text-white"
+                style={{ backgroundColor: ACCENT }}
               >
-                <Input
-                  placeholder="আপনার নাম"
-                  autoComplete="name"
-                  className="h-12 pl-9 text-base"
-                  {...register("full_name")}
-                />
-              </Field>
+                যোগ করুন
+              </button>
+            </div>
+          )}
 
-              <Field
-                label="মোবাইল নম্বর"
-                error={errors.phone?.message}
-                hint="যেমন: 01XXXXXXXXX বা +8801XXXXXXXXX"
-                icon={<PhoneIcon className="h-4 w-4" />}
-              >
-                <Input
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel"
-                  maxLength={14}
-                  placeholder="01XXXXXXXXX"
-                  className="h-12 pl-9 text-base"
-                  {...register("phone", {
-                    onChange: (e) => {
-                      const cleaned = e.target.value.replace(/[^\d+]/g, "");
-                      e.target.value = cleaned;
-                    },
-                  })}
-                />
-              </Field>
-
-              <Field
-                label="সম্পূর্ণ ঠিকানা"
-                error={errors.address?.message}
-                icon={<MapPin className="h-4 w-4" />}
-              >
-                <Textarea
-                  rows={2}
-                  autoComplete="street-address"
-                  placeholder="বাসা/হোল্ডিং, রোড, এলাকা, থানা, জেলা"
-                  className="pl-9 pt-2.5 text-base"
-                  {...register("address")}
-                />
-              </Field>
-
-              {/* Payment — Cash on Delivery only */}
+          {q.lines
+            .filter((l) => !l.key.startsWith("dibedex-"))
+            .map((l) => (
               <div
-                className="flex items-center gap-2 rounded-xl px-3 py-2.5"
-                style={{ borderWidth: 1.5, borderColor: "#0B6B4F", backgroundColor: "#FDF6E3" }}
+                key={l.key}
+                className="flex items-center gap-3 px-4 py-3"
+                style={{ borderTop: `1px solid ${HAIRLINE}` }}
               >
-                <CheckCircle2 className="h-4.5 w-4.5 shrink-0" strokeWidth={2.5} style={{ color: "#0B6B4F" }} />
-                <span className="text-sm font-semibold" style={{ color: "#0B6B4F" }}>
-                  ক্যাশ অন ডেলিভারি
-                </span>
-                <span className="ml-auto text-[11px] text-slate-500">পণ্য হাতে পেয়ে টাকা দিন</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14.5px] font-semibold">{l.name}</p>
+                  <p className="truncate text-[12.5px]" style={{ color: SUBTLE }}>
+                    {bnNum(l.detail)} · {taka(l.unit)}
+                  </p>
+                </div>
+                <Stepper
+                  value={l.qty}
+                  onChange={(n) => setExtraQty(l.key, n)}
+                  max={20}
+                  min={0}
+                  label={l.name}
+                />
               </div>
+            ))}
+        </Group>
 
-              {/* Honeypot: hidden from people, bots fill it */}
+        {/* 2 — Where to deliver */}
+        <Group title="ডেলিভারির তথ্য" className="mt-5">
+          <div className="space-y-4 px-4 py-4">
+            <Field id="co-name" label="আপনার নাম" error={errors.full_name?.message}>
               <input
-                ref={honeypotRef}
-                type="text"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                id="co-name"
+                placeholder="যেমন: মোঃ রহিম"
+                autoComplete="name"
+                aria-invalid={!!errors.full_name}
+                className={inputCls(!!errors.full_name)}
+                {...register("full_name")}
               />
+            </Field>
+            <Field id="co-phone" label="মোবাইল নম্বর" error={errors.phone?.message}>
+              <input
+                id="co-phone"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                maxLength={14}
+                placeholder="01XXXXXXXXX"
+                aria-invalid={!!errors.phone}
+                className={`${inputCls(!!errors.phone)} tabular-nums tracking-wide`}
+                {...register("phone", {
+                  onChange: (e) => {
+                    e.target.value = e.target.value.replace(/[^\d+]/g, "");
+                  },
+                })}
+              />
+            </Field>
+            <Field id="co-address" label="পূর্ণ ঠিকানা" error={errors.address?.message}>
+              <textarea
+                id="co-address"
+                rows={2}
+                autoComplete="street-address"
+                placeholder="বাসা/রোড, এলাকা, থানা, জেলা"
+                aria-invalid={!!errors.address}
+                className={`${inputCls(!!errors.address)} min-h-[76px] resize-none py-3 leading-snug`}
+                {...register("address")}
+              />
+            </Field>
 
-              {/* Optional note — collapsed */}
-              <div>
-                {!showNote ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowNote(true)}
-                    className="text-xs font-semibold hover:underline"
-                    style={{ color: "#0B6B4F" }}
-                  >
-                    + অর্ডার নোট যোগ করুন (অপশনাল)
-                  </button>
-                ) : (
+            {/* Honeypot: hidden from people, bots fill it */}
+            <input
+              ref={honeypotRef}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+            />
 
-                  <Field
-                    label="অর্ডার নোট (অপশনাল)"
-                    icon={<StickyNote className="h-4 w-4" />}
-                  >
-                    <Textarea
-                      rows={2}
-                      placeholder="ডেলিভারির সময় বা বিশেষ নির্দেশনা"
-                      className="pl-9 pt-2"
-                      {...register("order_note")}
-                    />
-                  </Field>
-                )}
-              </div>
-
-              {/* Prefer to talk? Call / WhatsApp right from the form */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" style={{ color: "#6E6E73" }}>
-                <span>ফোনে অর্ডার করতে চান?</span>
-                <a
-                  href={`tel:${settings.call_number}`}
-                  className="inline-flex items-center gap-1 font-semibold"
-                  style={{ color: "#0B6B4F" }}
-                >
-                  <PhoneIcon className="h-3.5 w-3.5" /> {settings.call_number}
-                </a>
-                <a
-                  href={buildWhatsAppLink(settings.whatsapp_number, "আমি Dibedex অর্ডার করতে চাই।")}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold"
-                  style={{ color: "#0B6B4F" }}
-                >
-                  <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-                </a>
-              </div>
-
-              {cbVariant === "callback" && (
-                <CallbackOffer packageName={orderLabel} total={total} quantity={q.units || 1} />
-              )}
-            </div>
-          </div>
-
-
-
-          {/* Right: Order summary — full on desktop, one tap-to-expand line on mobile */}
-          <aside
-            className="h-fit overflow-hidden rounded-2xl bg-white shadow-sm lg:sticky lg:top-24"
-            style={{ borderWidth: 1, borderColor: "#E8E8ED" }}
-          >
-            <button
-              type="button"
-              onClick={() => setShowSummary((v) => !v)}
-              aria-expanded={showSummary}
-              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left lg:hidden"
-            >
-              <span className="min-w-0 text-sm">
-                <span className="font-semibold" style={{ color: "#0B6B4F" }}>অর্ডার সামারি</span>
-                <span className="block truncate text-[12px] text-slate-500">
-                  ৳{subtotal} + ডেলিভারি ৳{settings.delivery_charge}
-                  {savings > 0 ? ` · সাশ্রয় ৳${savings}` : ""}
-                </span>
-              </span>
-              <span className="flex shrink-0 items-center gap-1.5 text-base font-bold tabular-nums" style={{ color: "#0B6B4F" }}>
-                ৳{total}
-                <ChevronDown className={`h-4 w-4 transition-transform ${showSummary ? "rotate-180" : ""}`} />
-              </span>
-            </button>
-
-            <div
-              className="hidden px-5 py-3 lg:block"
-              style={{ backgroundColor: "#FFFFFF", borderBottom: "1px solid #E8E8ED" }}
-            >
-              <h3 className="text-sm font-semibold" style={{ color: "#0B6B4F" }}>
-                অর্ডার সামারি
-              </h3>
-            </div>
-
-            <div className={`space-y-2.5 border-t p-5 text-sm lg:block lg:border-t-0 ${showSummary ? "block" : "hidden"}`} style={{ borderColor: "#E8E8ED" }}>
-              {q.lines.map((l) => (
-                <Row key={l.key} label={`${l.name} · ${l.detail} ×${l.qty}`} value={`৳ ${l.total}`} />
-              ))}
-              <Divider />
-              <Row label="MRP" value={`৳ ${mrpTotal}`} />
-              {savings > 0 && (
-                <Row
-                  label="Discount"
-                  value={`- ৳ ${savings}`}
-                  valueClass="font-semibold"
-                  valueStyle={{ color: "#0B6B4F" }}
+            {!showNote ? (
+              <button
+                type="button"
+                onClick={() => setShowNote(true)}
+                className="text-[13.5px] font-medium hover:underline"
+                style={{ color: ACCENT }}
+              >
+                + নোট যোগ করুন (ঐচ্ছিক)
+              </button>
+            ) : (
+              <Field id="co-note" label="নোট (ঐচ্ছিক)">
+                <textarea
+                  id="co-note"
+                  rows={2}
+                  placeholder="ডেলিভারির সময় বা বিশেষ নির্দেশনা"
+                  className={`${inputCls(false)} min-h-[64px] resize-none py-3`}
+                  {...register("order_note")}
                 />
-              )}
-              <Row label="Subtotal" value={`৳ ${subtotal}`} />
-              <Row label="Delivery" value={`৳ ${settings.delivery_charge}`} />
-              <div
-                className="mt-3 flex items-center justify-between border-t pt-3 text-lg font-bold"
-                style={{ borderColor: "#E8E8ED", color: "#0B6B4F" }}
-              >
-                <span>Total</span>
-                <span style={{ fontFamily: SANS_PREMIUM }}>৳ {total}</span>
-              </div>
-              {savings > 0 && (
-                <div
-                  className="rounded-lg px-3 py-2 text-center text-xs font-semibold"
-                  style={{ backgroundColor: "#FDF6E3", color: "#0B6B4F" }}
-                >
-                  🎉 আপনি সাশ্রয় করছেন ৳ {savings}
-                </div>
-              )}
-
-              <Button
-                type="submit"
-                size="lg"
-                className="mt-3 hidden w-full text-white shadow-lg transition-transform active:scale-[0.99] lg:flex"
-                style={{ backgroundColor: "#0B6B4F", boxShadow: "0 10px 24px rgba(6,78,59,0.35)" }}
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> অর্ডার সাবমিট হচ্ছে…
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="mr-2 h-5 w-5" /> Confirm Order · ৳{total}
-                  </>
-                )}
-              </Button>
-
-              <div className="mt-3 space-y-1.5 text-[11px] text-slate-500">
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5" style={{ color: "#0B6B4F" }} />
-                  <span>Secure checkout, তথ্য সুরক্ষিত থাকবে</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <PhoneIcon className="h-3.5 w-3.5" style={{ color: "#0B6B4F" }} />
-                  <span>প্রতিনিধি কল দিয়ে অর্ডার কনফার্ম করবেন</span>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          {/* Mobile: confirm button always visible at the bottom of the popup */}
-          <div
-            className="sticky bottom-0 z-10 -mx-4 border-t bg-white/95 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 backdrop-blur lg:hidden"
-            style={{ borderColor: "#E8E8ED" }}
-          >
-            <Button
-              type="submit"
-              size="lg"
-              className="h-[52px] w-full rounded-2xl text-[16px] font-semibold text-white shadow-lg transition-transform active:scale-[0.99]"
-              style={{ backgroundColor: "#0B6B4F", boxShadow: "0 10px 24px rgba(6,78,59,0.30)" }}
-              disabled={submitting}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> অর্ডার সাবমিট হচ্ছে…
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="mr-2 h-5 w-5" /> অর্ডার কনফার্ম করুন · ৳{total}
-                </>
-              )}
-            </Button>
-            <p className="mt-1.5 text-center text-[11px] text-slate-500">
-              ক্যাশ অন ডেলিভারি · প্রতিনিধি কল দিয়ে কনফার্ম করবেন
-            </p>
+              </Field>
+            )}
           </div>
-        </form>
-      </div>
-    </section>
+        </Group>
 
+        {/* 3 — What you'll pay */}
+        <Group title="মোট খরচ" className="mt-5">
+          {savings > 0 && <ReceiptRow label="মূল দাম" value={taka(mrpTotal)} />}
+          {savings > 0 && <ReceiptRow label="ছাড়" value={`−${taka(savings)}`} accent />}
+          <ReceiptRow label="ডেলিভারি চার্জ" value={taka(settings.delivery_charge)} />
+          <div
+            className="flex items-baseline justify-between px-4 py-3.5"
+            style={{ borderTop: `1px solid ${HAIRLINE}` }}
+          >
+            <span className="text-[15.5px] font-semibold">মোট</span>
+            <span className="text-[22px] font-semibold tabular-nums tracking-[-0.01em]">
+              {taka(total)}
+            </span>
+          </div>
+          <div
+            className="flex items-center gap-2.5 px-4 py-3 text-[13.5px]"
+            style={{
+              borderTop: `1px solid ${HAIRLINE}`,
+              backgroundColor: ACCENT_SOFT,
+              color: ACCENT,
+            }}
+          >
+            <Banknote className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
+            <span>
+              <b className="font-semibold">ক্যাশ অন ডেলিভারি</b> — পণ্য হাতে পেয়ে টাকা দেবেন
+            </span>
+          </div>
+        </Group>
+
+        {/* Prefer to talk? */}
+        <div className="mt-4 space-y-3 pb-4">
+          <p
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13.5px]"
+            style={{ color: SUBTLE }}
+          >
+            <span>ফোনে অর্ডার করতে চান?</span>
+            <a
+              href={`tel:${settings.call_number}`}
+              className="inline-flex min-h-[32px] items-center gap-1 font-semibold tabular-nums"
+              style={{ color: ACCENT }}
+            >
+              <PhoneIcon className="h-3.5 w-3.5" /> {settings.call_number}
+            </a>
+            <a
+              href={buildWhatsAppLink(settings.whatsapp_number, "আমি Dibedex অর্ডার করতে চাই।")}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[32px] items-center gap-1 font-semibold"
+              style={{ color: ACCENT }}
+            >
+              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+            </a>
+          </p>
+          {cbVariant === "callback" && (
+            <CallbackOffer packageName={orderLabel} total={total} quantity={q.units || 1} />
+          )}
+        </div>
+
+        {/* Confirm — always visible at the bottom of the popup */}
+        <div
+          className="sticky bottom-0 z-10 -mx-4 px-4 pb-[max(env(safe-area-inset-bottom),0.875rem)] pt-3 sm:-mx-6 sm:px-6"
+          style={{
+            background: "linear-gradient(to top, #F5F5F7 78%, rgba(245,245,247,0))",
+          }}
+        >
+          <button
+            type="submit"
+            disabled={submitting}
+            className="flex h-[56px] w-full items-center justify-center gap-2 rounded-2xl text-[16.5px] font-semibold text-white transition-transform active:scale-[0.99] disabled:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor: ACCENT,
+              boxShadow: "0 10px 24px rgba(11,107,79,.25)",
+              outlineColor: ACCENT,
+            }}
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin" /> অর্ডার পাঠানো হচ্ছে…
+              </>
+            ) : (
+              <>
+                অর্ডার কনফার্ম করুন
+                <span className="opacity-60">·</span>
+                <span className="tabular-nums">{taka(total)}</span>
+              </>
+            )}
+          </button>
+          <p
+            className="mt-2 flex items-center justify-center gap-1.5 text-[12.5px]"
+            style={{ color: SUBTLE }}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" style={{ color: ACCENT }} />
+            অর্ডারের পর আমরা কল করে নিশ্চিত করব
+          </p>
+        </div>
+      </form>
+    </section>
   );
 }
 
-function StepLabel({ n, title }: { n: number; title: string }) {
+/* ---------- small presentational pieces ---------- */
+
+const INK = "#1D1D1F";
+const SUBTLE = "#6E6E73";
+const HAIRLINE = "#E8E8ED";
+const ACCENT = "#0B6B4F";
+const ACCENT_SOFT = "#EAF4F0";
+
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+/** 430 -> "৪৩০" */
+function bn(n: number | string): string {
+  return String(n).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+}
+/** Converts only the digits inside a label: "30 Capsules" -> "৩০ Capsules" */
+function bnNum(s: string): string {
+  return bn(s);
+}
+/** ৳ with Bangla digits and thousands separator: 1030 -> "৳১,০৩০" */
+function taka(n: number): string {
+  return "৳" + bn(Math.round(n).toLocaleString("en-US"));
+}
+
+function inputCls(invalid: boolean) {
+  return [
+    "block w-full rounded-xl bg-white px-3.5 text-[16.5px] outline-none transition-shadow",
+    "h-[52px] placeholder:text-[#A1A1A6]",
+    "focus:shadow-[0_0_0_3px_rgba(11,107,79,.18)]",
+    invalid ? "border-[1.5px] border-rose-500" : "border border-[#D2D2D7] focus:border-[#0B6B4F]",
+  ].join(" ");
+}
+
+function Group({
+  title,
+  className = "",
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
-        {n}
-      </span>
-      <Label className="text-sm font-semibold text-slate-900">{title}</Label>
+    <div className={className}>
+      <h3 className="mb-2 px-1 text-[13px] font-semibold" style={{ color: SUBTLE }}>
+        {title}
+      </h3>
+      <div
+        className="overflow-hidden rounded-2xl bg-white"
+        style={{ border: `1px solid ${HAIRLINE}` }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
 
 function Field({
+  id,
   label,
   error,
-  hint,
-  icon,
   children,
 }: {
+  id: string;
   label: string;
   error?: string;
-  hint?: string;
-  icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div>
-      <Label className="mb-1.5 block text-xs font-medium text-slate-700">
+      <label htmlFor={id} className="mb-1.5 block text-[13.5px] font-medium" style={{ color: INK }}>
         {label}
-      </Label>
-      <div className="relative">
-        {icon && (
-          <span className="pointer-events-none absolute left-3 top-3 text-slate-400">
-            {icon}
-          </span>
-        )}
-        {children}
-      </div>
-      {error ? (
-        <p className="mt-1 text-xs text-rose-600">{error}</p>
-      ) : hint ? (
-        <p className="mt-1 text-[11px] text-slate-400">{hint}</p>
-      ) : null}
+      </label>
+      {children}
+      {error && (
+        <p role="alert" className="mt-1.5 text-[13px] text-rose-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-function Row({
-  label,
-  value,
-  valueClass,
-  valueStyle,
-}: {
-  label: string;
-  value: string;
-  valueClass?: string;
-  valueStyle?: React.CSSProperties;
-}) {
+function ReceiptRow({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-slate-500">{label}</span>
-      <span className={`font-medium text-slate-800 ${valueClass || ""}`} style={valueStyle}>
+    <div className="flex items-baseline justify-between gap-3 border-t border-[#E8E8ED] px-4 py-2.5 text-[14.5px] first:border-t-0 first:pt-3.5">
+      <span style={{ color: SUBTLE }}>{label}</span>
+      <span className="font-medium tabular-nums" style={{ color: accent ? ACCENT : INK }}>
         {value}
       </span>
     </div>
   );
 }
 
-
-function Divider() {
-  return <div className="border-t border-slate-100" />;
+function Stepper({
+  value,
+  onChange,
+  max,
+  min = 1,
+  label,
+}: {
+  value: number;
+  onChange: (n: number) => void;
+  max: number;
+  min?: number;
+  label: string;
+}) {
+  const btn =
+    "grid h-11 w-11 place-items-center rounded-full transition disabled:opacity-30 focus-visible:outline focus-visible:outline-2";
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={() => onChange(value - 1)}
+        disabled={value <= min}
+        aria-label={`${label} কমান`}
+        className={btn}
+        style={{ color: INK, outlineColor: ACCENT }}
+      >
+        <Minus className="h-4 w-4" />
+      </button>
+      <span
+        className="min-w-[2rem] text-center text-[16px] font-semibold tabular-nums"
+        aria-live="polite"
+      >
+        {bn(value)}
+      </span>
+      <button
+        type="button"
+        onClick={() => onChange(value + 1)}
+        disabled={value >= max}
+        aria-label={`${label} বাড়ান`}
+        className={btn}
+        style={{ color: INK, outlineColor: ACCENT }}
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+    </div>
+  );
 }
 
 function sendAbandoned(data: Record<string, unknown>, sidSuffix = "") {
@@ -1075,7 +965,6 @@ function sendAbandoned(data: Record<string, unknown>, sidSuffix = "") {
     /* ignore */
   }
 }
-
 
 /** "Don't want to type? Leave your number, we'll call you." (A/B variant) */
 function CallbackOffer({
@@ -1114,7 +1003,10 @@ function CallbackOffer({
 
   if (sent) {
     return (
-      <div className="rounded-xl p-3 text-sm" style={{ backgroundColor: "#ECF8F1", color: "#0B6B4F" }}>
+      <div
+        className="rounded-xl p-3 text-sm"
+        style={{ backgroundColor: "#ECF8F1", color: "#0B6B4F" }}
+      >
         ধন্যবাদ! আমাদের প্রতিনিধি শীঘ্রই <b>{phone}</b> নম্বরে কল করে অর্ডার নেবেন।
       </div>
     );

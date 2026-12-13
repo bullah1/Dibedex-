@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { CheckoutSection } from "@/components/site/Checkout";
 import type { SiteSettings } from "@/lib/site";
@@ -17,7 +17,9 @@ export function CheckoutModal({ settings }: { settings: SiteSettings }) {
     const onClick = (ev: MouseEvent) => {
       if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey) return;
       const target = ev.target as HTMLElement | null;
-      const el = target?.closest<HTMLElement>('a[href="#order"], a[href$="/#order"], [data-checkout-open]');
+      const el = target?.closest<HTMLElement>(
+        'a[href="#order"], a[href$="/#order"], [data-checkout-open]',
+      );
       if (!el) return;
       ev.preventDefault();
       // Every #order link on the site is a Dibedex call-to-action.
@@ -51,50 +53,71 @@ export function CheckoutModal({ settings }: { settings: SiteSettings }) {
     };
   }, [open]);
 
+  // Move keyboard focus into the dialog; give it back when closed.
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const t = window.setTimeout(() => panelRef.current?.focus(), 30);
+    return () => {
+      window.clearTimeout(t);
+      prevFocus?.focus?.();
+    };
+  }, [open]);
+
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center"
+      className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Checkout"
+      aria-labelledby="checkout-title"
     >
+      <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={closeCheckout} />
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
-        onClick={closeCheckout}
-      />
-      <div
-        className="relative z-10 flex h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:h-[88vh] sm:rounded-3xl"
-        style={{ animation: "checkout-pop .28s cubic-bezier(.16,1,.3,1)" }}
+        ref={panelRef}
+        tabIndex={-1}
+        className="relative z-10 flex max-h-[94dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[28px] shadow-2xl outline-none sm:max-h-[90vh] sm:rounded-[28px]"
+        style={{
+          backgroundColor: "#F5F5F7",
+          animation: "checkout-pop .28s cubic-bezier(.16,1,.3,1)",
+          fontFamily: "'Inter','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif",
+        }}
       >
+        {/* Grab handle (mobile sheet) */}
         <div
-          className="flex items-center justify-between border-b px-4 py-3"
-          style={{ borderColor: "#E8E8ED" }}
-        >
+          className="mx-auto mt-2 h-1 w-10 rounded-full bg-black/15 sm:hidden"
+          aria-hidden="true"
+        />
+        <div className="flex items-center justify-between px-5 pb-2 pt-2.5 sm:pt-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#0B6B4F" }}>
-              Secure Checkout
-            </p>
-            <h2 className="text-base font-bold" style={{ color: "#1D1D1F" }}>
-              অর্ডার সম্পন্ন করুন
+            <h2
+              id="checkout-title"
+              className="text-[19px] font-semibold tracking-[-0.01em]"
+              style={{ color: "#1D1D1F" }}
+            >
+              অর্ডার করুন
             </h2>
+            <p className="text-[13px]" style={{ color: "#6E6E73" }}>
+              ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে
+            </p>
           </div>
           <button
             type="button"
             onClick={closeCheckout}
-            aria-label="Close checkout"
-            className="grid h-9 w-9 place-items-center rounded-full border bg-white text-[#1D1D1F]"
-            style={{ borderColor: "#E8E8ED" }}
+            aria-label="বন্ধ করুন"
+            className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#1D1D1F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0B6B4F]"
+            style={{ border: "1px solid #E8E8ED" }}
           >
-            <X className="h-4.5 w-4.5" />
+            <X className="h-[18px] w-[18px]" />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <CheckoutSection settings={settings} embedded />
         </div>
       </div>
-      <style>{`@keyframes checkout-pop{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}`}</style>
+      <style>{`@keyframes checkout-pop{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[aria-labelledby=checkout-title]>div{animation:none!important}}`}</style>
     </div>
   );
 }
