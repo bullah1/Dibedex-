@@ -483,6 +483,7 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
       called: boolean;
       whatsapp: boolean;
       callback: boolean;
+      wholesale: boolean;
       variant?: string;
       day: string;
     };
@@ -504,6 +505,7 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
           called: false,
           whatsapp: false,
           callback: false,
+          wholesale: false,
           day: String(r.created_at).slice(0, 10),
         };
         sessions.set(sid, s);
@@ -523,7 +525,8 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
         if (p.experiment === "callback_v1" && typeof p.variant === "string") s.variant = p.variant;
       } else if (r.event === "cta_click") {
         const blob = `${p.type ?? ""} ${p.href ?? ""} ${p.location ?? ""}`.toLowerCase();
-        if (/call|tel:/.test(blob)) s.called = true;
+        if (p.type === "wholesale") s.wholesale = true;
+        else if (/call|tel:/.test(blob)) s.called = true;
         else if (/whatsapp|wa\.me/.test(blob)) s.whatsapp = true;
       }
     }
@@ -588,6 +591,7 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
         orders: all.filter((s) => s.ordered).length,
         calls: all.filter((s) => s.called).length,
         whatsapp: all.filter((s) => s.whatsapp).length,
+        wholesaleClicks: all.filter((s) => s.wholesale).length,
         organicSessions: organic.length,
         organicOrders: organic.filter((s) => s.ordered).length,
       },

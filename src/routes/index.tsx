@@ -9,6 +9,7 @@ import { BenefitsGrid } from "@/components/site/premium/BenefitsGrid";
 import { ProductDetails } from "@/components/site/premium/ProductDetails";
 import { ReviewsGallery } from "@/components/site/premium/ReviewsGallery";
 import { PremiumFaq } from "@/components/site/premium/PremiumFaq";
+import { WholesaleBand } from "@/components/site/premium/WholesaleBand";
 import { MoreProducts } from "@/components/site/MoreProducts";
 import { DIBEDEX_IMG, DIBEDEX_IMG_ABS, DIBEDEX_30_IMG_ABS } from "@/lib/dibedex-image";
 import { CheckoutModal } from "@/components/site/CheckoutModal";
@@ -359,6 +360,7 @@ function LandingPage() {
         <BenefitsGrid />
         <ProductDetails />
         <ReviewsGallery testimonials={testimonials} />
+        <WholesaleBand callNumber={settings.call_number} />
         <PremiumFaq callNumber={settings.call_number} whatsappNumber={settings.whatsapp_number} />
         <MoreProducts />
       </main>

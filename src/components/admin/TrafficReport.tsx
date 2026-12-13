@@ -36,6 +36,7 @@ type Report = {
     orders: number;
     calls: number;
     whatsapp: number;
+    wholesaleClicks: number;
     organicSessions: number;
     organicOrders: number;
   };
@@ -186,6 +187,7 @@ export function TrafficReport({ token }: { token: string }) {
             <Stat title="SEO থেকে অর্ডার" value={t.organicOrders} hint={`মোট অর্ডার ${t.orders}`} />
             <Stat title="কল বাটনে ক্লিক" value={t.calls} hint="ফোনে অর্ডার করতে চেয়েছে" />
             <Stat title="WhatsApp ক্লিক" value={t.whatsapp} />
+            <Stat title="পাইকারি বাটনে ক্লিক" value={t.wholesaleClicks} hint="homepage-এর পাইকারি অংশ থেকে" />
           </div>
 
                     <div className="space-y-2">

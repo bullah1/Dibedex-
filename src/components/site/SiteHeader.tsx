@@ -16,6 +16,7 @@ const links = [
   { href: "/#reviews", label: "রিভিউ" },
   { href: "/#faq", label: "FAQ" },
   { href: "/products", label: "আরও প্রোডাক্ট" },
+  { href: "/wholesale", label: "পাইকারি" },
 ];
 
 export function SiteHeader() {
