@@ -18,6 +18,7 @@ type Row = {
 };
 
 const STATUS_LABEL: Record<string, string> = {
+  callback: "📞 কলব্যাক চেয়েছে",
   abandoned: "নতুন",
   contacted: "যোগাযোগ করা হয়েছে",
   not_interested: "আগ্রহী নয়",
@@ -40,7 +41,9 @@ export function AbandonedCheckouts({ token }: { token: string }) {
     setLoading(true);
     try {
       const r = await list({ data: { token } });
-      setRows(r.rows as Row[]);
+      // Callback requests first — the visitor is waiting for our call.
+      const all = r.rows as Row[];
+      setRows([...all.filter((x) => x.status === "callback"), ...all.filter((x) => x.status !== "callback")]);
     } finally {
       setLoading(false);
     }
@@ -61,7 +64,7 @@ export function AbandonedCheckouts({ token }: { token: string }) {
         <div>
           <h2 className="text-lg font-semibold">Abandoned Checkouts ({rows.length})</h2>
           <p className="text-sm text-muted-foreground">
-            ফোন নম্বর দিয়েছে কিন্তু অর্ডার সম্পন্ন করেনি — কল বা WhatsApp করে অর্ডার নিন।
+            ফোন নম্বর দিয়েছে কিন্তু অর্ডার সম্পন্ন করেনি — কল বা WhatsApp করে অর্ডার নিন। "কলব্যাক চেয়েছে" গুলো সবার আগে কল করুন।
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={load} disabled={loading}>
@@ -85,7 +88,9 @@ export function AbandonedCheckouts({ token }: { token: string }) {
                   <div className="font-semibold">{r.full_name || "(নাম নেই)"}</div>
                   <div className="font-mono text-sm">{r.phone}</div>
                 </div>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs ${r.status === "callback" ? "bg-amber-100 font-semibold text-amber-800" : "bg-muted"}`}
+                >
                   {STATUS_LABEL[r.status] ?? r.status}
                 </span>
               </div>

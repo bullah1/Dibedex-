@@ -350,7 +350,11 @@ function LandingPage() {
     <div className="min-h-screen bg-white pb-20 md:pb-0">
       <SiteHeader />
       <main>
-        <ProductHero whatsappNumber={settings.whatsapp_number} callNumber={settings.call_number} />
+        <ProductHero
+          whatsappNumber={settings.whatsapp_number}
+          callNumber={settings.call_number}
+          deliveryCharge={settings.delivery_charge}
+        />
         <TrustStrip />
         <BenefitsGrid />
         <ProductDetails />

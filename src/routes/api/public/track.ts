@@ -4,6 +4,8 @@ import type { Database } from "@/integrations/supabase/types";
 
 const TRACKED_EVENTS = new Set([
   "page_view",
+  "experiment_view",
+  "callback_request",
   "view_checkout",
   "begin_checkout",
   "checkout_submit",

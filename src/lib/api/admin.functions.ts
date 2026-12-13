@@ -457,7 +457,14 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
       const { data: chunk, error } = await supabaseAdmin
         .from("analytics_events")
         .select("event, session_id, path, props, created_at")
-        .in("event", ["page_view", "view_checkout", "checkout_submit", "cta_click"])
+        .in("event", [
+          "page_view",
+          "view_checkout",
+          "checkout_submit",
+          "cta_click",
+          "experiment_view",
+          "callback_request",
+        ])
         .gte("created_at", since)
         .order("created_at", { ascending: true })
         .range(from, from + PAGE - 1);
@@ -475,6 +482,8 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
       ordered: boolean;
       called: boolean;
       whatsapp: boolean;
+      callback: boolean;
+      variant?: string;
       day: string;
     };
     const sessions = new Map<string, Sess>();
@@ -494,6 +503,7 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
           ordered: false,
           called: false,
           whatsapp: false,
+          callback: false,
           day: String(r.created_at).slice(0, 10),
         };
         sessions.set(sid, s);
@@ -508,7 +518,10 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
         pageViews.set(page, (pageViews.get(page) ?? 0) + 1);
       } else if (r.event === "view_checkout") s.checkout = true;
       else if (r.event === "checkout_submit") s.ordered = true;
-      else if (r.event === "cta_click") {
+      else if (r.event === "callback_request") s.callback = true;
+      else if (r.event === "experiment_view") {
+        if (p.experiment === "callback_v1" && typeof p.variant === "string") s.variant = p.variant;
+      } else if (r.event === "cta_click") {
         const blob = `${p.type ?? ""} ${p.href ?? ""} ${p.location ?? ""}`.toLowerCase();
         if (/call|tel:/.test(blob)) s.called = true;
         else if (/whatsapp|wa\.me/.test(blob)) s.whatsapp = true;
@@ -554,6 +567,20 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
 
     const all = [...sessions.values()];
     const organic = all.filter((s) => s.medium === "organic");
+    const experiment = ["control", "callback"].map((v) => {
+      const ss = all.filter((s) => s.variant === v);
+      const opened = ss.filter((s) => s.checkout).length;
+      const orders = ss.filter((s) => s.ordered).length;
+      const callbacks = ss.filter((s) => s.callback).length;
+      return {
+        variant: v,
+        sessions: ss.length,
+        opened,
+        orders,
+        callbacks,
+        leads_pct: opened ? +(((orders + callbacks) / opened) * 100).toFixed(1) : 0,
+      };
+    });
     return {
       totals: {
         sessions: all.length,
@@ -564,6 +591,7 @@ export const adminTrafficReport = createServerFn({ method: "POST" })
         organicSessions: organic.length,
         organicOrders: organic.filter((s) => s.ordered).length,
       },
+      experiment,
       bySource: group((s) => (s.medium && s.medium !== "unknown" ? `${s.source} / ${s.medium}` : s.source)).slice(0, 20),
       byLanding: group((s) => s.landing).slice(0, 25),
       byDay: group((s) => s.day).sort((a, b) => (a.label < b.label ? 1 : -1)),

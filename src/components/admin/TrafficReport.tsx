@@ -39,6 +39,7 @@ type Report = {
     organicSessions: number;
     organicOrders: number;
   };
+  experiment: { variant: string; sessions: number; opened: number; orders: number; callbacks: number; leads_pct: number }[];
   bySource: Agg[];
   byLanding: Agg[];
   byDay: Agg[];
@@ -187,7 +188,44 @@ export function TrafficReport({ token }: { token: string }) {
             <Stat title="WhatsApp ক্লিক" value={t.whatsapp} />
           </div>
 
-          <div className="space-y-2">
+                    <div className="space-y-2">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              A/B test: "শুধু নম্বর দিন" কলব্যাক অপশন
+            </h3>
+            <div className="overflow-x-auto rounded-xl border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>দল</TableHead>
+                    <TableHead className="text-right">ভিজিটর</TableHead>
+                    <TableHead className="text-right">ফর্ম খুলেছে</TableHead>
+                    <TableHead className="text-right">অর্ডার</TableHead>
+                    <TableHead className="text-right">কলব্যাক</TableHead>
+                    <TableHead className="text-right">ফর্ম খুলে অর্ডার/কলব্যাক %</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {report.experiment.map((e) => (
+                    <TableRow key={e.variant}>
+                      <TableCell className="font-medium">
+                        {e.variant === "callback" ? "নতুন (কলব্যাক অপশন আছে)" : "আগের মতো"}
+                      </TableCell>
+                      <TableCell className="text-right">{e.sessions}</TableCell>
+                      <TableCell className="text-right">{e.opened}</TableCell>
+                      <TableCell className="text-right">{e.orders}</TableCell>
+                      <TableCell className="text-right">{e.callbacks}</TableCell>
+                      <TableCell className="text-right font-semibold">{e.leads_pct}%</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              দুই দলেই অন্তত ১০০ জন ফর্ম খোলার পর তুলনা করুন — এর আগে পার্থক্য কাকতালীয় হতে পারে।
+            </p>
+          </div>
+
+<div className="space-y-2">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Source অনুযায়ী
             </h3>

@@ -9,9 +9,11 @@ import { ACCENT, ACCENT_SOFT, HAIRLINE, INK, SANS, SUBTLE } from "./theme";
 export function ProductHero({
   whatsappNumber,
   callNumber,
+  deliveryCharge,
 }: {
   whatsappNumber: string;
   callNumber?: string;
+  deliveryCharge?: number;
 }) {
   const { pkg, id } = useSelectedPackage();
   const save = pkg.mrp - pkg.price;
@@ -208,8 +210,19 @@ export function ProductHero({
             </div>
           </div>
 
+          {/* Delivery charge shown up front, so the checkout total is no surprise */}
+          {typeof deliveryCharge === "number" && (
+            <p className="mt-4 text-[13.5px] md:mt-5" style={{ color: SUBTLE }}>
+              ডেলিভারি চার্জ ৳{deliveryCharge} ·{" "}
+              <span className="font-semibold" style={{ color: INK }}>
+                মোট ৳{pkg.price + deliveryCharge}
+              </span>{" "}
+              · ক্যাশ অন ডেলিভারি
+            </p>
+          )}
+
           {/* CTAs */}
-          <div className="mt-5 space-y-2.5 md:mt-6">
+          <div className="mt-3 space-y-2.5 md:mt-4">
             <a
               href="#order"
               onClick={() => track("cta_click", { location: "hero", package_id: pkg.id })}

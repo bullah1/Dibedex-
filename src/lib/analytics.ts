@@ -22,6 +22,8 @@ type AnalyticsWindow = Window & {
 const PERSIST_EVENTS = new Set([
   "page_view",
   "cta_click",
+  "experiment_view",
+  "callback_request",
   "view_checkout",
   "begin_checkout",
   "checkout_submit",

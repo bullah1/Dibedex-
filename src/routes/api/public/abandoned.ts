@@ -15,6 +15,7 @@ const schema = z.object({
   total_amount: z.number().int().min(0).max(1000000).optional(),
   device: z.enum(["mobile", "tablet", "desktop", "unknown"]).optional(),
   converted: z.boolean().optional(),
+  callback: z.boolean().optional(),
 });
 
 const MAX_BODY = 4000;
@@ -54,6 +55,10 @@ export const Route = createFileRoute("/api/public/abandoned")({
           if (d.converted) {
             row.converted = true;
             row.status = "converted";
+          } else if (d.callback) {
+            // Visitor asked us to call them instead of filling the form.
+            row.status = "callback";
+            row.full_name = d.full_name || "কলব্যাক অনুরোধ";
           }
           const { error } = await supabaseAdmin
             .from("abandoned_checkouts")

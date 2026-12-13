@@ -40,6 +40,10 @@ import {
   type PackageId,
 } from "@/lib/packages";
 import { track } from "@/lib/analytics";
+import { useExperiment } from "@/lib/ab";
+
+// A/B test: half of visitors also see "just leave your number, we'll call you".
+const CALLBACK_EXPERIMENT = { key: "callback_v1", variants: ["control", "callback"] as const };
 import { setCheckoutSubmitting } from "@/lib/checkout-state";
 
 const SANS_PREMIUM =
@@ -112,6 +116,7 @@ export function CheckoutSection({
   const cart = useCart();
 
   const { pkg: globalPkg } = useSelectedPackage();
+  const cbVariant = useExperiment(CALLBACK_EXPERIMENT);
 
   const {
     register,
@@ -262,6 +267,8 @@ export function CheckoutSection({
       total,
       payment_method: values.payment_method,
       currency: "BDT",
+      experiment: CALLBACK_EXPERIMENT.key,
+      variant: cbVariant,
     });
     try {
       await placeOrder({
@@ -814,6 +821,31 @@ export function CheckoutSection({
                   </Field>
                 )}
               </div>
+
+              {/* Prefer to talk? Call / WhatsApp right from the form */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" style={{ color: "#6E6E73" }}>
+                <span>ফোনে অর্ডার করতে চান?</span>
+                <a
+                  href={`tel:${settings.call_number}`}
+                  className="inline-flex items-center gap-1 font-semibold"
+                  style={{ color: "#0B6B4F" }}
+                >
+                  <PhoneIcon className="h-3.5 w-3.5" /> {settings.call_number}
+                </a>
+                <a
+                  href={buildWhatsAppLink(settings.whatsapp_number, "আমি Dibedex অর্ডার করতে চাই।")}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold"
+                  style={{ color: "#0B6B4F" }}
+                >
+                  <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                </a>
+              </div>
+
+              {cbVariant === "callback" && (
+                <CallbackOffer packageName={orderLabel} total={total} quantity={q.units || 1} />
+              )}
             </div>
           </div>
 
@@ -1020,13 +1052,14 @@ function Divider() {
   return <div className="border-t border-slate-100" />;
 }
 
-function sendAbandoned(data: Record<string, unknown>) {
+function sendAbandoned(data: Record<string, unknown>, sidSuffix = "") {
   try {
     let sid = sessionStorage.getItem("dibedex:sid");
     if (!sid) {
       sid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
       sessionStorage.setItem("dibedex:sid", sid);
     }
+    sid = (sid + sidSuffix).slice(0, 64);
     const w = window.innerWidth;
     fetch("/api/public/abandoned", {
       method: "POST",
@@ -1041,4 +1074,78 @@ function sendAbandoned(data: Record<string, unknown>) {
   } catch {
     /* ignore */
   }
+}
+
+
+/** "Don't want to type? Leave your number, we'll call you." (A/B variant) */
+function CallbackOffer({
+  packageName,
+  total,
+  quantity,
+}: {
+  packageName: string;
+  total: number;
+  quantity: number;
+}) {
+  const [phone, setPhone] = useState("");
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = () => {
+    const clean = phone.replace(/[\s\-().]/g, "").replace(/^\+?88/, "");
+    if (!/^01[3-9]\d{8}$/.test(clean)) {
+      setError("সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)");
+      return;
+    }
+    setError(null);
+    sendAbandoned(
+      {
+        phone: clean,
+        package_name: packageName.slice(0, 300),
+        quantity,
+        total_amount: total,
+        callback: true,
+      },
+      "-cb",
+    );
+    track("callback_request", { experiment: CALLBACK_EXPERIMENT.key, variant: "callback" });
+    setSent(true);
+  };
+
+  if (sent) {
+    return (
+      <div className="rounded-xl p-3 text-sm" style={{ backgroundColor: "#ECF8F1", color: "#0B6B4F" }}>
+        ধন্যবাদ! আমাদের প্রতিনিধি শীঘ্রই <b>{phone}</b> নম্বরে কল করে অর্ডার নেবেন।
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-dashed p-3" style={{ borderColor: "#C9E7D6" }}>
+      <p className="text-[13px] font-semibold" style={{ color: "#1D1D1F" }}>
+        টাইপ করতে চান না? শুধু মোবাইল নম্বর দিন — আমরা কল করে অর্ডার নেব।
+      </p>
+      <div className="mt-2 flex gap-2">
+        <Input
+          type="tel"
+          inputMode="tel"
+          placeholder="01XXXXXXXXX"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          className="h-10"
+          maxLength={20}
+        />
+        <Button
+          type="button"
+          onClick={submit}
+          variant="outline"
+          className="h-10 shrink-0"
+          style={{ borderColor: "#0B6B4F", color: "#0B6B4F" }}
+        >
+          আমাকে কল দিন
+        </Button>
+      </div>
+      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+    </div>
+  );
 }
