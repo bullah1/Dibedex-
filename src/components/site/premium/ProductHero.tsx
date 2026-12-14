@@ -48,7 +48,7 @@ export function ProductHero({
               className="absolute left-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide"
               style={{ backgroundColor: "rgba(255,255,255,.9)", color: ACCENT }}
             >
-              {off}% OFF
+              {off}% ছাড়
             </span>
             {pkg.imageNote && (
               <span
@@ -63,25 +63,18 @@ export function ProductHero({
 
         {/* Details */}
         <div className="mt-5 md:mt-0">
-          <p
-            className="text-[11px] font-semibold uppercase tracking-[0.18em]"
-            style={{ color: SUBTLE }}
-          >
-            Ayurvedic Diabetes Support
+          <p className="text-[13px] font-semibold" style={{ color: ACCENT }}>
+            আয়ুর্বেদিক ডায়াবেটিস সাপোর্ট
           </p>
-          <h1 className="mt-1.5 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[42px]">
+          <h1 className="mt-1 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[42px]">
             Dibedex 500 mg
           </h1>
 
-          <div className="mt-2.5 flex items-center gap-2">
-            <span className="text-[13px] font-medium" style={{ color: SUBTLE }}>
-              প্রস্তুতকারক: Index Laboratories Ltd. · আয়ুর্বেদিক ফর্মুলা
-            </span>
-          </div>
-
-          <p className="mt-4 hidden text-[15px] leading-relaxed md:block" style={{ color: SUBTLE }}>
-            প্রাকৃতিক জামুন বীজের নির্যাসে তৈরি আয়ুর্বেদিক ক্যাপসুল — স্বাস্থ্যকর ব্লাড সুগার
-            ম্যানেজমেন্ট ও দৈনন্দিন এনার্জির সহায়ক।
+          <p className="mt-2 text-[15px] leading-relaxed md:mt-3 md:text-[16px]" style={{ color: INK }}>
+            জামুন বীজের আয়ুর্বেদিক ক্যাপসুল — ব্লাড সুগার ম্যানেজমেন্টে সহায়ক।
+          </p>
+          <p className="mt-1 text-[12.5px]" style={{ color: SUBTLE }}>
+            প্রস্তুতকারক: Index Laboratories Ltd. · ISO সার্টিফায়েড
           </p>
 
           {/* Price */}
@@ -124,7 +117,7 @@ export function ProductHero({
                   >
                     {p.badge && (
                       <span
-                        className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-[1px] text-[9.5px] font-semibold text-white"
+                        className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 py-[1px] text-[10px] font-semibold text-white"
                         style={{ backgroundColor: ACCENT }}
                       >
                         {p.badge}

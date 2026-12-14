@@ -4,7 +4,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Phone, MessageCircle } from "lucide-react";
+import { useState } from "react";
+import { Phone, MessageCircle, ChevronDown } from "lucide-react";
+
+const SHOW_FIRST = 5;
 import { buildWhatsAppLink } from "@/lib/site";
 import { Reveal } from "./Reveal";
 import { CANVAS, HAIRLINE, INK, SANS, SUBTLE, ACCENT, ACCENT_SOFT } from "./theme";
@@ -59,14 +62,13 @@ export function PremiumFaq({
   callNumber: string;
   whatsappNumber: string;
 }) {
+  // All questions stay in the HTML (and in the FAQ schema); only the first few are shown at first.
+  const [showAll, setShowAll] = useState(false);
   return (
-    <section id="faq" style={{ backgroundColor: CANVAS, fontFamily: SANS, color: INK }}>
-      <div className="mx-auto max-w-3xl px-5 py-9 md:py-16">
+    <section id="faq" className="scroll-mt-20" style={{ backgroundColor: CANVAS, fontFamily: SANS, color: INK }}>
+      <div className="mx-auto max-w-3xl px-5 py-10 md:py-16">
         <Reveal>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: ACCENT }}>
-            FAQ
-          </p>
-          <h2 className="mt-2 text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[36px]">
+          <h2 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] md:text-[32px]">
             সাধারণ জিজ্ঞাসা
           </h2>
         </Reveal>
@@ -82,7 +84,7 @@ export function PremiumFaq({
               <AccordionItem
                 key={f.q}
                 value={`f-${i}`}
-                className="border-b last:border-0"
+                className={`border-b last:border-0 ${!showAll && i >= SHOW_FIRST ? "hidden" : ""}`}
                 style={{ borderColor: HAIRLINE }}
               >
                 <AccordionTrigger className="py-4 text-left text-[15px] font-semibold hover:no-underline">
@@ -94,6 +96,17 @@ export function PremiumFaq({
               </AccordionItem>
             ))}
           </Accordion>
+          {!showAll && faqs.length > SHOW_FIRST && (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="mx-auto mt-3 flex h-11 items-center gap-1.5 rounded-full px-5 text-[14px] font-semibold"
+              style={{ color: ACCENT }}
+            >
+              আরও {String(faqs.length - SHOW_FIRST).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d])}টি প্রশ্ন দেখুন
+              <ChevronDown className="h-4 w-4" />
+            </button>
+          )}
         </Reveal>
 
         <Reveal delay={100}>
@@ -105,12 +118,6 @@ export function PremiumFaq({
               <p className="text-[15px] font-semibold">আরও কিছু জানার আছে?</p>
               <p className="mt-1 text-[13.5px]" style={{ color: SUBTLE }}>
                 আমাদের সাপোর্ট টিম প্রতিদিন সকাল ৯টা – রাত ৯টা পর্যন্ত।
-              </p>
-              <p className="mt-1.5 text-[13.5px]">
-                ফার্মেসি বা ডিলার?{" "}
-                <a href="/wholesale" className="font-semibold underline underline-offset-2" style={{ color: ACCENT }}>
-                  পাইকারি দাম জানুন
-                </a>
               </p>
             </div>
             <div className="flex gap-2">

@@ -18,23 +18,16 @@ export function MoreProducts() {
         borderTop: `1px solid ${HAIRLINE}`,
       }}
     >
-      <div className="mx-auto max-w-5xl px-5 py-9 md:py-14">
-        <p
-          className="text-[11px] font-semibold uppercase tracking-[0.18em]"
-          style={{ color: ACCENT }}
-        >
-          {MANUFACTURER_BN}
-        </p>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">
+      <div className="mx-auto max-w-5xl px-5 py-10 md:py-16">
+        <h2 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] md:text-[32px]">
           আরও আয়ুর্বেদিক প্রোডাক্ট
         </h2>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed" style={{ color: SUBTLE }}>
-          Dibedex-এর প্রস্তুতকারকের আরও প্রোডাক্ট। কার্টে যোগ করে একসাথে অর্ডার করুন — এক পার্সেলে,
-          ক্যাশ অন ডেলিভারিতে।
+        <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed" style={{ color: SUBTLE }}>
+          {MANUFACTURER_BN}-এর তৈরি। Dibedex-এর সাথে এক পার্সেলে, ক্যাশ অন ডেলিভারিতে।
         </p>
 
-        <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {FEATURED.slice(0, 8).map((item) => (
+        <ul className="-mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-7 md:grid md:grid-cols-4 md:overflow-visible md:px-0 md:pb-0 [&>li]:w-[46%] [&>li]:shrink-0 [&>li]:snap-start md:[&>li]:w-auto">
+          {FEATURED.slice(0, 4).map((item) => (
             <ProductCard key={item.slug} item={item} />
           ))}
         </ul>

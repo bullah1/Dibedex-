@@ -19,17 +19,11 @@ export function ReviewsGallery({ testimonials }: { testimonials: Testimonial[] }
   if (list.length === 0) return null;
 
   return (
-    <section id="reviews" className="bg-white" style={{ fontFamily: SANS, color: INK }}>
-      <div className="mx-auto max-w-5xl px-5 py-9 md:py-16">
+    <section id="reviews" className="scroll-mt-20 bg-white" style={{ fontFamily: SANS, color: INK }}>
+      <div className="mx-auto max-w-5xl px-5 py-10 md:py-16">
         <Reveal>
-          <p
-            className="text-[11px] font-semibold uppercase tracking-[0.18em]"
-            style={{ color: ACCENT }}
-          >
-            Customer reviews
-          </p>
-          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-            <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[36px]">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] md:text-[32px]">
               গ্রাহকদের মতামত
             </h2>
           </div>

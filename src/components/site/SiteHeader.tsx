@@ -56,7 +56,14 @@ export function SiteHeader() {
       }}
     >
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
-        <Link to="/" className="flex items-center gap-2" style={{ color: INK }}>
+        <Link to="/" className="flex items-center gap-2" style={{ color: INK }} aria-label="Dibedex — হোম">
+          <span
+            aria-hidden
+            className="grid h-8 w-8 place-items-center rounded-full text-[15px] font-bold text-white"
+            style={{ backgroundColor: ACCENT, fontFamily: "'Lora',Georgia,serif" }}
+          >
+            D
+          </span>
           <span className="text-[17px] font-semibold tracking-[-0.02em]">Dibedex</span>
         </Link>
 

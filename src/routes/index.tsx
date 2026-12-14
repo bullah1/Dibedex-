@@ -4,9 +4,7 @@ import { Toaster } from "sonner";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/Sections";
 import { ProductHero } from "@/components/site/premium/ProductHero";
-import { TrustStrip } from "@/components/site/premium/TrustStrip";
-import { BenefitsGrid } from "@/components/site/premium/BenefitsGrid";
-import { ProductDetails } from "@/components/site/premium/ProductDetails";
+import { WhyDibedex } from "@/components/site/premium/WhyDibedex";
 import { ReviewsGallery } from "@/components/site/premium/ReviewsGallery";
 import { PremiumFaq } from "@/components/site/premium/PremiumFaq";
 import { WholesaleBand } from "@/components/site/premium/WholesaleBand";
@@ -354,9 +352,7 @@ function LandingPage() {
           callNumber={settings.call_number}
           deliveryCharge={settings.delivery_charge}
         />
-        <TrustStrip />
-        <BenefitsGrid />
-        <ProductDetails />
+        <WhyDibedex />
         <ReviewsGallery testimonials={testimonials} />
         <WholesaleBand callNumber={settings.call_number} />
         <PremiumFaq callNumber={settings.call_number} whatsappNumber={settings.whatsapp_number} />
