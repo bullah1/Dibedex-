@@ -63,6 +63,7 @@ import { FunnelReport } from "@/components/admin/FunnelReport";
 import { TrafficReport } from "@/components/admin/TrafficReport";
 import { WholesaleInquiries } from "@/components/admin/WholesaleInquiries";
 import { AbandonedCheckouts } from "@/components/admin/AbandonedCheckouts";
+import { OrderDetailSheet } from "@/components/admin/OrderDetailSheet";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -96,6 +97,8 @@ type Order = {
   courier_status?: string | null;
   courier_error?: string | null;
   items?: { key: string; name: string; detail: string; qty: number; unit_price: number; total: number }[];
+  customer_type?: string | null;
+  business_name?: string | null;
 };
 
 
@@ -202,6 +205,8 @@ function Dashboard({
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
+  const [openOrderId, setOpenOrderId] = useState<string | null>(null);
+  const openOrder = useMemo(() => orders.find((o) => o.id === openOrderId) ?? null, [orders, openOrderId]);
 
   const refresh = async () => {
     setLoading(true);
@@ -397,7 +402,16 @@ function Dashboard({
 
                     ) : (
                       orders.map((o) => (
-                        <TableRow key={o.id}>
+                        <TableRow
+                          key={o.id}
+                          className="cursor-pointer"
+                          title="বিস্তারিত দেখতে ক্লিক করুন"
+                          onClick={(e) => {
+                            // Clicks on links, buttons and the status dropdown keep their own action.
+                            if ((e.target as HTMLElement).closest("a,button,[role=combobox],[role=option]")) return;
+                            setOpenOrderId(o.id);
+                          }}
+                        >
                           <TableCell className="text-xs whitespace-nowrap">
                             {new Date(o.created_at).toLocaleString("en-GB")}
                           </TableCell>
@@ -406,6 +420,13 @@ function Dashboard({
                             <div className="max-w-[220px] truncate text-xs text-muted-foreground">
                               {o.address}
                             </div>
+                            <button
+                              type="button"
+                              onClick={() => setOpenOrderId(o.id)}
+                              className="mt-0.5 text-[11px] font-semibold text-primary hover:underline"
+                            >
+                              বিস্তারিত দেখুন →
+                            </button>
                           </TableCell>
                           <TableCell className="whitespace-nowrap">
                             <a href={`tel:${o.phone}`} className="text-primary hover:underline">
@@ -452,6 +473,14 @@ function Dashboard({
               </div>
             </div>
           </TabsContent>
+
+          <OrderDetailSheet
+            order={openOrder}
+            onOpenChange={(open) => {
+              if (!open) setOpenOrderId(null);
+            }}
+            onStatusChange={onStatusChange}
+          />
 
           <TabsContent value="abandoned">
             <AbandonedCheckouts token={token} />
