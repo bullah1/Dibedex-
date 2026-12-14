@@ -22,8 +22,6 @@ import {
   type Testimonial,
 } from "@/lib/site";
 import { useAnalyticsAutoTrack } from "@/lib/analytics";
-import { AdSlot } from "@/components/site/AdSlot";
-import { ADSENSE_SLOTS } from "@/lib/adsense";
 
 const PRODUCT_TITLE =
   "Dibedex 500 (Tablet / Capsule) — Price in Bangladesh, Review, Side Effects | ডিবেডেক্স ৫০০ ট্যাবলেট";
@@ -364,7 +362,6 @@ function LandingPage() {
         <PremiumFaq callNumber={settings.call_number} whatsappNumber={settings.whatsapp_number} />
         <MoreProducts />
       </main>
-      <AdSlot slot={ADSENSE_SLOTS.homeFooter} />
       <SiteFooter callNumber={settings.call_number} whatsappNumber={settings.whatsapp_number} />
       <MobileStickyBar
         callNumber={settings.call_number}

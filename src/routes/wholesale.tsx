@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Toaster, toast } from "sonner";
 import { Building2, CheckCircle2, Loader2, MessageCircle, Phone, Store, Truck } from "lucide-react";
 import { LegalPage } from "@/components/site/LegalPage";
@@ -154,6 +154,16 @@ function WholesaleForm() {
   const submit = useServerFn(submitWholesaleInquiry);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  // "/wholesale?product=<name>" (from the B2B badge on a product page) pre-fills the note.
+  const [noteDefault, setNoteDefault] = useState("");
+  useEffect(() => {
+    try {
+      const product = new URLSearchParams(window.location.search).get("product");
+      if (product) setNoteDefault(`প্রোডাক্ট: ${product.slice(0, 120)}\n`);
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -206,6 +216,7 @@ function WholesaleForm() {
 
   return (
     <form
+      id="quote-form"
       onSubmit={onSubmit}
       className="not-prose mt-4 grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2"
     >
@@ -223,6 +234,8 @@ function WholesaleForm() {
       <div className="sm:col-span-2">
         <Label htmlFor="note">নোট (ঐচ্ছিক)</Label>
         <Textarea
+          key={noteDefault}
+          defaultValue={noteDefault}
           id="note"
           name="note"
           rows={3}

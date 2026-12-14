@@ -210,62 +210,57 @@ export function ProductHero({
             </div>
           </div>
 
-          {/* Delivery charge shown up front, so the checkout total is no surprise */}
-          {typeof deliveryCharge === "number" && (
-            <p className="mt-4 text-[13.5px] md:mt-5" style={{ color: SUBTLE }}>
-              ডেলিভারি চার্জ ৳{deliveryCharge} ·{" "}
-              <span className="font-semibold" style={{ color: INK }}>
-                মোট ৳{pkg.price + deliveryCharge}
-              </span>{" "}
-              · ক্যাশ অন ডেলিভারি
-            </p>
-          )}
-
           {/* CTAs */}
-          <div className="mt-3 space-y-2.5 md:mt-4">
+          <div className="mt-4 space-y-2.5 md:mt-5">
             <a
               href="#order"
               onClick={() => track("cta_click", { location: "hero", package_id: pkg.id })}
-              className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-white transition-transform active:scale-[0.985]"
+              className="flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-white transition-transform active:scale-[0.985]"
               style={{ backgroundColor: ACCENT, boxShadow: "0 10px 24px rgba(11,107,79,.22)" }}
             >
               <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={2.2} />
               অর্ডার করুন — ৳{pkg.price}
             </a>
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => track("cta_click", { location: "hero_whatsapp" })}
-              className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold transition-colors"
-              style={{ border: `1.5px solid ${HAIRLINE}`, color: INK }}
-            >
-              <MessageCircle
-                className="h-[18px] w-[18px]"
-                strokeWidth={2.2}
-                style={{ color: "#25D366" }}
-              />
-              WhatsApp-এ কথা বলুন
-            </a>
+            <div className={`grid gap-2.5 ${callNumber ? "grid-cols-2" : "grid-cols-1"}`}>
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => track("cta_click", { location: "hero_whatsapp" })}
+                className="flex h-[48px] items-center justify-center gap-1.5 rounded-full text-[14.5px] font-semibold transition-colors"
+                style={{ border: `1.5px solid ${HAIRLINE}`, color: INK }}
+              >
+                <MessageCircle className="h-[17px] w-[17px]" strokeWidth={2.2} style={{ color: "#25D366" }} />
+                WhatsApp
+              </a>
+              {callNumber && (
+                <a
+                  href={`tel:${callNumber}`}
+                  onClick={() => track("cta_click", { location: "hero_call" })}
+                  className="flex h-[48px] items-center justify-center gap-1.5 rounded-full text-[14.5px] font-semibold transition-colors"
+                  style={{ border: `1.5px solid ${HAIRLINE}`, color: INK }}
+                >
+                  <Phone className="h-[16px] w-[16px]" strokeWidth={2.2} style={{ color: ACCENT }} />
+                  কল করুন
+                </a>
+              )}
+            </div>
           </div>
 
-          {callNumber && (
-            <a
-              href={`tel:${callNumber}`}
-              className="mt-3 flex items-center justify-center gap-1.5 text-[14px] font-semibold"
-              style={{ color: ACCENT }}
-            >
-              <Phone className="h-4 w-4" strokeWidth={2.2} />
-              কল করে অর্ডার করুন: {callNumber}
-            </a>
-          )}
-
-          <p className="mt-3 text-center text-[12.5px]" style={{ color: SUBTLE }}>
-            ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে ডেলিভারি · ১০০% অরিজিনাল
-          </p>
-          <p className="mt-1.5 text-center text-[12.5px]">
+          {/* One quiet line: what it costs in total and how delivery works */}
+          <p className="mt-3 text-center text-[12.5px] leading-relaxed" style={{ color: SUBTLE }}>
+            {typeof deliveryCharge === "number" && (
+              <>
+                ডেলিভারি ৳{deliveryCharge} ·{" "}
+                <span className="font-semibold" style={{ color: INK }}>
+                  মোট ৳{pkg.price + deliveryCharge}
+                </span>{" "}
+                ·{" "}
+              </>
+            )}
+            ক্যাশ অন ডেলিভারি ·{" "}
             <Link to="/dhaka" className="font-medium underline underline-offset-2" style={{ color: ACCENT }}>
-              ঢাকায় ২৪–৪৮ ঘণ্টায় ডেলিভারি
+              ঢাকায় ২৪–৪৮ ঘণ্টা
             </Link>
           </p>
         </div>

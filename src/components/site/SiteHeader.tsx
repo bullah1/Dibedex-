@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useSelectedPackage } from "@/lib/packages";
 import { cartCount, useCart } from "@/lib/cart";
+import { track } from "@/lib/analytics";
 import { openCheckout } from "@/lib/checkout-modal";
 
 const INK = "#1D1D1F";
@@ -34,6 +35,18 @@ export function SiteHeader() {
   }, []);
 
   return (
+    <>
+    {/* B2B strip — sits above the sticky header and scrolls away */}
+    <a
+      href="/wholesale#quote-form"
+      onClick={() => track("cta_click", { type: "wholesale", location: "b2b_topbar" })}
+      className="block w-full px-4 py-2 text-center text-[12px] font-medium leading-snug text-white md:text-[13px]"
+      style={{ backgroundColor: ACCENT, fontFamily: SANS }}
+    >
+      <span className="mr-1.5 rounded-full bg-white/20 px-2 py-[1px] text-[10.5px] font-bold tracking-wide">B2B Sales</span>
+      ফার্মেসি ও ডিস্ট্রিবিউটরদের জন্য পাইকারি দাম —{" "}
+      <span className="font-semibold underline underline-offset-2">ফর্ম পূরণ করুন →</span>
+    </a>
     <header
       className="sticky top-0 z-50 w-full backdrop-blur-xl transition-all duration-300"
       style={{
@@ -115,5 +128,6 @@ export function SiteHeader() {
         </div>
       )}
     </header>
+    </>
   );
 }

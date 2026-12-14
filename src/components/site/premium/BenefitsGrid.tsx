@@ -1,4 +1,4 @@
-import { Activity, Leaf, Clock, Factory, ShieldCheck, Truck } from "lucide-react";
+import { Activity, Leaf, Clock, Factory } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { HAIRLINE, INK, SANS, SUBTLE, ACCENT, ACCENT_SOFT } from "./theme";
 
@@ -15,14 +15,12 @@ const benefits = [
   },
   { icon: Clock, title: "সহজ সেবনবিধি", text: "দিনে ২ বার, খাবারের ৩০ মিনিট আগে ১টি করে ক্যাপসুল।" },
   { icon: Factory, title: "Index Laboratories Ltd.", text: "দেশীয় আয়ুর্বেদিক প্রস্তুতকারকের তৈরি।" },
-  { icon: ShieldCheck, title: "ISO সার্টিফায়েড", text: "মান নিয়ন্ত্রিত উৎপাদন প্রক্রিয়া।" },
-  { icon: Truck, title: "ক্যাশ অন ডেলিভারি", text: "সারা বাংলাদেশে, প্রোডাক্ট হাতে পেয়ে পেমেন্ট।" },
 ];
 
 export function BenefitsGrid() {
   return (
     <section id="benefits" className="bg-white" style={{ fontFamily: SANS, color: INK }}>
-      <div className="mx-auto max-w-5xl px-5 py-12 md:py-20">
+      <div className="mx-auto max-w-5xl px-5 py-9 md:py-16">
         <Reveal>
           <p
             className="text-[11px] font-semibold uppercase tracking-[0.18em]"
@@ -35,7 +33,7 @@ export function BenefitsGrid() {
           </h2>
         </Reveal>
 
-        <div className="mt-6 grid grid-cols-2 gap-2.5 md:mt-8 md:gap-3 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 md:mt-8 md:gap-3 lg:grid-cols-4">
           {benefits.map((b, i) => (
             <Reveal key={b.title} delay={i * 60}>
               <div

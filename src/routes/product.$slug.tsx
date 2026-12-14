@@ -15,6 +15,7 @@ import {
   productTitle,
 } from "@/lib/catalog";
 import { openCheckout } from "@/lib/checkout-modal";
+import { track } from "@/lib/analytics";
 import { buildWhatsAppLink } from "@/lib/site";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -131,21 +132,31 @@ function ProductPage() {
             / {p.name}
           </nav>
 
-          <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-10">
+          <div className="mt-4 grid gap-5 md:grid-cols-[320px_1fr] md:gap-10">
             <div
-              className="overflow-hidden rounded-3xl"
+              className="mx-auto w-full max-w-[260px] overflow-hidden rounded-3xl md:max-w-[320px]"
               style={{ border: `1px solid ${HAIRLINE}` }}
             >
               <ProductThumb item={p} />
             </div>
 
             <div>
-              <p
-                className="text-[11px] font-semibold uppercase tracking-[0.18em]"
-                style={{ color: ACCENT }}
-              >
-                {MANUFACTURER}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p
+                  className="text-[11px] font-semibold uppercase tracking-[0.18em]"
+                  style={{ color: ACCENT }}
+                >
+                  {MANUFACTURER}
+                </p>
+                <a
+                  href={`/wholesale?product=${encodeURIComponent(`${p.name} ${p.pack}`)}#quote-form`}
+                  onClick={() => track("cta_click", { type: "wholesale", location: "product_b2b_badge", product: p.slug })}
+                  className="rounded-full px-2.5 py-[3px] text-[11px] font-bold text-white"
+                  style={{ backgroundColor: ACCENT }}
+                >
+                  B2B Sales · পাইকারি দাম →
+                </a>
+              </div>
               <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-tight md:text-[34px]">
                 {productTitle(p)}
               </h1>

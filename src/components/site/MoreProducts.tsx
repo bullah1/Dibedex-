@@ -18,7 +18,7 @@ export function MoreProducts() {
         borderTop: `1px solid ${HAIRLINE}`,
       }}
     >
-      <div className="mx-auto max-w-5xl px-5 py-12 md:py-16">
+      <div className="mx-auto max-w-5xl px-5 py-9 md:py-14">
         <p
           className="text-[11px] font-semibold uppercase tracking-[0.18em]"
           style={{ color: ACCENT }}
