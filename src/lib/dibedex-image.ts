@@ -1,4 +1,4 @@
-import box30 from "@/assets/packs/dibedex-30-box.webp";
+import box30 from "@/assets/packs/dibedex-500-30-capsules.webp";
 
 /**
  * Main Dibedex product photo.

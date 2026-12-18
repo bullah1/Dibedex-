@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { track } from "./analytics";
-import box30Img from "@/assets/packs/dibedex-30-box.webp";
+import box30Img from "@/assets/packs/dibedex-500-30-capsules.webp";
 import { DIBEDEX_IMG } from "./dibedex-image";
 
 // 60 / 90 packs: bottle + box photo; 30 pack: strip box photo.

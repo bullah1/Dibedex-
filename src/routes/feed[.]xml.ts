@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DIBEDEX_IMG_ABS } from "@/lib/dibedex-image";
+import { DIBEDEX_IMG_ABS, DIBEDEX_30_IMG_ABS } from "@/lib/dibedex-image";
 
 // Google Merchant Center product feed (RSS 2.0 + g: namespace).
 // Submit this URL in Merchant Center → Products → Feeds → Add Feed.
@@ -60,6 +60,7 @@ export const Route = createFileRoute("/feed.xml")({
       <g:description>${esc(desc)} Pack of ${it.capsules} capsules.</g:description>
       <g:link>${BASE}/#order</g:link>
       <g:image_link>${IMG}</g:image_link>
+      <g:additional_image_link>${DIBEDEX_30_IMG_ABS}</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>${it.price}.00 BDT</g:price>
       <g:condition>new</g:condition>
