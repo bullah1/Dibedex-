@@ -531,7 +531,7 @@ export function SiteFooter({
                 D
               </div>
               <span className="text-xl font-bold" style={{ fontFamily: "'Lora', serif" }}>
-                Dibedex<span style={{ color: GOLD_SOFT }}>.com</span>
+                Dibedex<span style={{ color: GOLD_SOFT }}> 500 mg</span>
               </span>
             </div>
             <p className="mt-4 text-sm" style={{ color: "rgba(253,252,240,0.8)" }}>
@@ -594,7 +594,7 @@ export function SiteFooter({
           className="mt-10 pt-6 text-center text-xs"
           style={{ borderTopWidth: 1, borderTopColor: "rgba(253,252,240,0.12)", color: "rgba(253,252,240,0.6)" }}
         >
-          © {new Date().getFullYear()} Dibedex.com — All rights reserved.
+          © {new Date().getFullYear()} Dibedex 500 mg · Index Laboratories Ltd. — All rights reserved.
         </div>
       </div>
     </footer>

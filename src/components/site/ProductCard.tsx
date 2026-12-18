@@ -108,7 +108,7 @@ export function ProductCard({ item }: { item: CatalogItem }) {
         {pct > 0 && (
           <span
             className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
-            style={{ backgroundColor: "#D92D20" }}
+            style={{ backgroundColor: "#4A2C6D" }}
           >
             {pct}% ছাড়
           </span>

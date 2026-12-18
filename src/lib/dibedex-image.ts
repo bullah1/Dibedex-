@@ -26,4 +26,7 @@ export const DIBEDEX_IMG_ABS = DIBEDEX_IMG.startsWith("/")
   : DIBEDEX_IMG;
 
 /** 30-capsule strip box photo (absolute URL, for schema / feeds). */
+/** 30-capsule box + strip photo (relative URL, for <img>). */
+export const DIBEDEX_30_IMG: string = box30;
+
 export const DIBEDEX_30_IMG_ABS = box30.startsWith("/") ? `https://dibedex.com${box30}` : box30;

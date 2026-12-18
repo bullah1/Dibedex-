@@ -9,6 +9,7 @@ import { openCheckout } from "@/lib/checkout-modal";
 const INK = "#1D1D1F";
 const HAIRLINE = "#E8E8ED";
 const ACCENT = "#0B6B4F";
+const SUBTLE = "#6E6E73";
 const SANS = "'Inter','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif";
 
 const links = [
@@ -64,7 +65,9 @@ export function SiteHeader() {
           >
             D
           </span>
-          <span className="text-[17px] font-semibold tracking-[-0.02em]">Dibedex</span>
+          <span className="text-[17px] font-semibold tracking-[-0.02em]">
+            Dibedex <span className="text-[13px] font-medium" style={{ color: SUBTLE }}>500 mg</span>
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex">
