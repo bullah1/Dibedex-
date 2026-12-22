@@ -416,7 +416,7 @@ export function CheckoutSection({
           >
             <span className="text-[15px] font-semibold">মোট (ক্যাশ অন ডেলিভারি)</span>
             <span className="text-[20px] font-semibold tabular-nums">
-              {taka(orderSummary.total)}
+              {takaWord(orderSummary.total)}
             </span>
           </div>
         </Group>
@@ -714,7 +714,7 @@ export function CheckoutSection({
           >
             <span className="text-[15.5px] font-semibold">মোট</span>
             <span className="text-[22px] font-semibold tabular-nums tracking-[-0.01em]">
-              {taka(total)}
+              {takaWord(total)}
             </span>
           </div>
           <div
@@ -820,9 +820,13 @@ function bn(n: number | string): string {
 function bnNum(s: string): string {
   return bn(s);
 }
-/** ৳ with Bangla digits and thousands separator: 1030 -> "৳১,০৩০" */
+/** ৳ with English digits and thousands separator: 1030 -> "৳1,030" (easier to read at a glance) */
 function taka(n: number): string {
-  return "৳" + bn(Math.round(n).toLocaleString("en-US"));
+  return "৳" + Math.round(n).toLocaleString("en-US");
+}
+/** Final total in words: 1030 -> "1,030 টাকা" */
+function takaWord(n: number): string {
+  return Math.round(n).toLocaleString("en-US") + " টাকা";
 }
 
 function inputCls(invalid: boolean) {
