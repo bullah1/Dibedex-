@@ -94,5 +94,41 @@ export const placeOrder = createServerFn({ method: "POST" })
       console.error("[placeOrder]", error.message);
       throw new Error("ORDER_FAILED");
     }
+
+    // Phase 1 automation: mirror the order into the POS as a pending bill.
+    // Fail-soft — the order above is already saved, so a POS outage must
+    // never fail the customer's checkout. Result is recorded on the row.
+    try {
+      const { syncOrderToPos } = await import("./pos-sync.server");
+      const sync = await syncOrderToPos({
+        id: row.id,
+        full_name: data.full_name,
+        phone: data.phone,
+        address: data.address,
+        order_note: data.order_note || null,
+        items,
+        delivery_charge: q.delivery,
+        total_amount: q.total,
+      });
+      // Cast: pos_sync_* columns land with the Phase 1 migration, ahead of
+      // the generated Database types.
+      await (supabaseAdmin as any)
+        .from("orders")
+        .update(
+          sync.ok
+            ? {
+                pos_sync_status: sync.duplicate ? "duplicate" : "synced",
+                pos_held_bill_id: sync.held_bill_id,
+                pos_sync_error: null,
+                pos_synced_at: new Date().toISOString(),
+              }
+            : { pos_sync_status: "failed", pos_sync_error: sync.error.slice(0, 500) },
+        )
+        .eq("id", row.id);
+      if (!sync.ok) console.error("[placeOrder] POS sync failed:", sync.error);
+    } catch (e) {
+      console.error("[placeOrder] POS sync error:", e instanceof Error ? e.message : e);
+    }
+
     return { ok: true as const, id: row.id, total: q.total };
   });
